@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐小屋 · 配置</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#0a0c11;--fg:#e8ebf2;--muted:#8b93a7;--card:#12161f;--bd:rgba(255,255,255,.12);
+  --inbg:#0b0e14;--acc:#5b8cff;--acc2:#7bd0ff;--ok:#3ecf8e;--bad:#e05656;--warn:#e0a94a}
+html[data-theme="light"]{--bg:#eef1f8;--fg:#141a24;--muted:#5f6b85;--card:#fff;--bd:rgba(20,30,60,.14);
+  --inbg:#f3f6fc;--acc:#3b6fe0;--acc2:#5b9cf0}
+html[data-theme="pink"]{--bg:#fbeef4;--fg:#3a1a2b;--muted:#8a6376;--card:#fff;--bd:rgba(120,50,80,.16);
+  --inbg:#fdf4f8;--acc:#e2568f;--acc2:#ff8fb8}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 "Segoe UI","Microsoft YaHei",system-ui;padding:22px}
+.wrap{max-width:920px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:18px;margin:0;letter-spacing:.3px}
+.sub{color:var(--muted);font-size:12px}
+.themes{margin-left:auto;display:flex;gap:6px}
+.themes button{width:18px;height:18px;border-radius:50%;border:1px solid var(--bd);cursor:pointer;padding:0}
+.themes button[data-t="dark"]{background:#0a0c11}
+.themes button[data-t="light"]{background:#eef1f8}
+.themes button[data-t="pink"]{background:#e2568f}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:14px;margin:0 0 10px;color:var(--fg)}
+h2 .tag{font-size:11px;color:var(--muted);font-weight:400;margin-left:8px}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input,textarea,select{width:100%;background:var(--inbg);border:1px solid var(--bd);color:var(--fg);
+  border-radius:9px;padding:9px 11px;font:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.act{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff;border:0;border-radius:9px;
+  padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+button.act:disabled{opacity:.5;cursor:default}
+button.ghost{background:none;border:1px solid var(--bd);color:var(--fg)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:13px}
+.list li:last-child{border-bottom:0}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:0 0 8px;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.who{font-weight:600}
+.why{color:var(--muted);font-size:12px}
+pre{background:var(--inbg);border:1px solid var(--bd);border-radius:9px;padding:10px;overflow:auto;font-size:12px}
+.hint{color:var(--muted);font-size:12px}
+.err{color:var(--bad);font-size:12px;min-height:16px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>潮汐小屋 · 配置</h1>
+      <div class="sub" id="status">正在读取服务器状态…</div>
+    </div>
+    <div class="themes" id="themes">
+      <button data-t="pink" title="粉"></button>
+      <button data-t="light" title="浅"></button>
+      <button data-t="dark" title="深"></button>
+    </div>
+  </header>
+
+  <section>
+    <h2>体检 <span class="tag">点一下跑一遍，红了就是真有问题</span></h2>
+    <button class="act" id="btnCheck">跑体检</button>
+    <ul class="list" id="checks" style="margin-top:10px"></ul>
+  </section>
+
+  <section>
+    <h2>账号清单 <span class="tag">需要你自己注册，填进来就行</span></h2>
+    <ul class="list" id="accounts"></ul>
+  </section>
+
+  <section>
+    <h2>一键写配置 <span class="tag">合并写入，写前自动备份原文件</span></h2>
+    <div class="row">
+      <div><label>她叫什么</label><input id="persona_name" placeholder="花影落闲庭"></div>
+      <div><label>时区</label><input id="timezone" placeholder="Asia/Shanghai"></div>
+    </div>
+    <div class="row">
+      <div><label>服务商类型</label>
+        <select id="provider">
+          <option value="">（不改）</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI 兼容</option>
+        </select>
+      </div>
+      <div><label>模型</label><input id="model" placeholder="deepseek-chat"></div>
+    </div>
+    <label>API Base</label><input id="api_base" placeholder="https://api.deepseek.com">
+    <div class="row">
+      <div><label>LLM Key</label><input id="api_key" placeholder="留空表示不改" autocomplete="off"></div>
+      <div><label>生图 Key（可选）</label><input id="dashscope_api_key" placeholder="留空表示不改" autocomplete="off"></div>
+    </div>
+    <button class="act" id="btnApply">写进配置</button>
+    <div class="err" id="applyErr"></div>
+  </section>
+
+  <section>
+    <h2>身份词 → 人设提示词 <span class="tag">用你的 Key 调模型扩写，结果自己再改</span></h2>
+    <label>身份词（一句话）</label>
+    <input id="identity_words" placeholder="比如：话少、爱记仇但心软、喜欢海边">
+    <button class="act" id="btnOptimize">用我的 Key 优化</button>
+    <label>人设（可编辑，保存后进 settings.json）</label>
+    <textarea id="persona_text" placeholder="点上面的按钮生成，或者自己写"></textarea>
+    <button class="act ghost" id="btnSavePersona">保存人设</button>
+  </section>
+
+  <section>
+    <h2>素材导入 <span class="tag">只写不删；同名会先备份</span></h2>
+    <div class="row">
+      <div><label>类型</label>
+        <select id="assetKind">
+          <option value="sticker">表情包（4MB，png/jpg/gif/webp）</option>
+          <option value="background">房间背景（12MB，jpg/png/webp）</option>
+          <option value="live2d">Live2D 文件（16MB，json/moc3/webp/png）</option>
+        </select>
+      </div>
+      <div><label>Live2D 子目录（只有它要填）</label><input id="assetSub" placeholder="例如 tide"></div>
+    </div>
+    <label>选文件</label>
+    <input type="file" id="assetFile">
+    <button class="act" id="btnUpload">上传</button>
+    <div class="err" id="assetErr"></div>
+    <ul class="list" id="assetList" style="margin-top:10px"></ul>
+  </section>
+
+  <section>
+    <h2>接口 <span class="tag">给面板/脚本用</span></h2>
+    <pre>GET  /api/status              服务器与配置文件状态
+GET  /api/current             当前配置（Key 全是掩码）
+GET  /api/accounts            账号清单
+GET  /api/check               体检
+POST /api/apply               合并写配置
+POST /api/persona/optimize    身份词 → 提示词
+POST /api/identity/save       保存人设</pre>
+  </section>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+// 页面可能被挂在子路径下（如 /tide-config/），所有请求都跟着页面所在目录走
+const PREFIX = location.pathname.replace(/[^/]*$/, '');
+const TOKEN_KEY = 'tide.config.token';
+const urlToken = new URLSearchParams(location.search).get('token');
+if (urlToken) { try { sessionStorage.setItem(TOKEN_KEY, urlToken); } catch (_) { /* 忽略 */ } }
+function token() {
+  try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch (_) { return ''; }
+}
+const THEME_KEY = 'tide.config.theme';
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem(THEME_KEY, t);
+}
+$('#themes').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-t]');
+  if (b) setTheme(b.dataset.t);
+});
+setTheme(localStorage.getItem(THEME_KEY) || 'dark');
+
+async function api(path, opts) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token()) headers['X-Tide-Token'] = token();
+  const res = await fetch(PREFIX + path.replace(/^\//, ''), Object.assign({ headers }, opts));
+  if (res.status === 401) {
+    const entered = window.prompt('这个页面需要访问令牌：');
+    if (entered) {
+      try { sessionStorage.setItem(TOKEN_KEY, entered); } catch (_) { /* 忽略 */ }
+      location.reload();
+    }
+    throw new Error('需要访问令牌');
+  }
+  const data = await res.json().catch(() => ({ ok: false, error: '返回不是 JSON' }));
+  if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+function row(dot, title, detail) {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="dot ${dot}"></span><div><div class="who"></div><div class="why"></div></div>`;
+  li.querySelector('.who').textContent = title;
+  li.querySelector('.why').textContent = detail || '';
+  return li;
+}
+
+async function loadStatus() {
+  try {
+    const s = await api('api/status');
+    $('#status').textContent =
+      `数据根：${s.data_root} · 配置：${s.config_exists ? '已存在' : '还没写'} · 插件：${s.plugin}`;
+  } catch (e) {
+    $('#status').textContent = '读不到服务器状态：' + e.message;
+  }
+}
+
+async function loadAccounts() {
+  const ul = $('#accounts');
+  ul.innerHTML = '';
+  const { accounts } = await api('api/accounts');
+  for (const a of accounts) {
+    ul.appendChild(row(a.required ? 'warn' : '', a.name + (a.required ? '（必需）' : '（可选）'),
+      a.where + ' · ' + a.why));
+  }
+}
+
+async function loadCurrent() {
+  const c = await api('api/current');
+  if (c.persona_name) $('#persona_name').value = c.persona_name;
+  if (c.timezone) $('#timezone').value = c.timezone;
+  if (c.llm_model) $('#model').value = c.llm_model;
+}
+
+$('#btnCheck').onclick = async () => {
+  const ul = $('#checks');
+  ul.innerHTML = '';
+  try {
+    const r = await api('api/check');
+    for (const i of r.items) {
+      ul.appendChild(row(i.ok ? 'ok' : (i.level === 'warn' ? 'warn' : 'bad'), i.name, i.detail));
+    }
+  } catch (e) {
+    ul.appendChild(row('bad', '体检失败', e.message));
+  }
+};
+
+$('#btnApply').onclick = async () => {
+  const err = $('#applyErr');
+  err.textContent = '';
+  const payload = {};
+  for (const k of ['persona_name', 'timezone', 'provider', 'model', 'api_base', 'api_key', 'dashscope_api_key']) {
+    const v = $('#' + k).value.trim();
+    if (v) payload[k] = v;
+  }
+  if (!Object.keys(payload).length) { err.textContent = '什么都没填'; return; }
+  try {
+    const r = await api('api/apply', { method: 'POST', body: JSON.stringify(payload) });
+    err.style.color = 'var(--ok)';
+    err.textContent = '已写入 ' + r.written + (r.backup ? '（备份 ' + r.backup + '）' : '');
+    loadStatus();
+  } catch (e) {
+    err.style.color = 'var(--bad)';
+    err.textContent = e.message;
+  }
+};
+
+$('#btnOptimize').onclick = async () => {
+  const words = $('#identity_words').value.trim();
+  if (!words) { $('#persona_text').value = '先写一句身份词'; return; }
+  const btn = $('#btnOptimize');
+  btn.disabled = true; btn.textContent = '优化中…';
+  try {
+    const r = await api('api/persona/optimize', { method: 'POST', body: JSON.stringify({ identity_words: words }) });
+    $('#persona_text').value = r.prompt;
+  } catch (e) {
+    $('#persona_text').value = '优化失败：' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '用我的 Key 优化';
+  }
+};
+
+$('#btnSavePersona').onclick = async () => {
+  try {
+    const r = await api('api/identity/save', { method: 'POST', body: JSON.stringify({ persona_text: $('#persona_text').value }) });
+    $('#persona_text').value = $('#persona_text').value + '';
+    alert('已保存，' + r.chars + ' 字');
+  } catch (e) {
+    alert('保存失败：' + e.message);
+  }
+};
+
+async function loadAssets() {
+  const kind = $('#assetKind').value;
+  const sub = $('#assetSub').value.trim();
+  const ul = $('#assetList');
+  ul.innerHTML = '';
+  try {
+    const q = `api/assets?kind=${encodeURIComponent(kind)}&sub=${encodeURIComponent(sub)}`;
+    const r = await api(q);
+    if (!r.items.length) { ul.appendChild(row('', '还没有文件', r.folder)); return; }
+    for (const it of r.items) {
+      ul.appendChild(row('ok', it.name, `${(it.bytes / 1024).toFixed(1)} KB · ${new Date(it.mtime * 1000).toLocaleString('zh-CN', { hour12: false })}`));
+    }
+  } catch (e) {
+    ul.appendChild(row('bad', '列不出来', e.message));
+  }
+}
+
+$('#assetKind').onchange = loadAssets;
+$('#assetSub').onchange = loadAssets;
+
+$('#btnUpload').onclick = async () => {
+  const err = $('#assetErr');
+  err.textContent = '';
+  const file = $('#assetFile').files[0];
+  if (!file) { err.textContent = '先选一个文件'; return; }
+  const kind = $('#assetKind').value;
+  const sub = $('#assetSub').value.trim();
+  const q = `api/assets?kind=${encodeURIComponent(kind)}&sub=${encodeURIComponent(sub)}`;
+  try {
+    const buf = await file.arrayBuffer();
+    const res = await fetch(PREFIX + q.replace(/^\//, ''), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(file.name),
+        ...(token() ? { 'X-Tide-Token': token() } : {}),
+      },
+      body: buf,
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    err.style.color = 'var(--ok)';
+    err.textContent = `已写入 ${data.path}` + (data.backup ? `（备份 ${data.backup}）` : '');
+    loadAssets();
+  } catch (e) {
+    err.style.color = 'var(--bad)';
+    err.textContent = e.message;
+  }
+};
+
+loadStatus(); loadAccounts(); loadCurrent(); loadAssets();
+</script>
+</body>
+</html>

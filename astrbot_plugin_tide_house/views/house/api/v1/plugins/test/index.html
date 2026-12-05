@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-house-theme="pink">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>潮汐小屋</title>
+  <link rel="stylesheet" href="../../../../style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">🐳</div>
+        <div class="brand-text">
+          <h1>潮汐小屋</h1>
+          <p><span class="live-dot"></span><span id="liveLabel">潮汐小屋</span></p>
+        </div>
+      </div>
+      <div class="clock">
+        <div id="clock">--:--</div>
+        <div id="date">--</div>
+      </div>
+      <nav class="view-tabs" id="viewTabs" aria-label="小屋页面">
+        <button type="button" data-view="monitor" class="active">小屋</button>
+        <button type="button" data-view="chat">聊天<i class="tab-dot" id="chatDot" hidden></i></button>
+        <button type="button" data-view="diary">日记</button>
+        <button type="button" data-view="mood">心情</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnNotify" aria-pressed="false" title="戳一戳强提醒">🔔</button>
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="界面主题">
+          <button type="button" data-theme-btn="pink" title="粉色系"><i></i>粉</button>
+          <button type="button" data-theme-btn="light" title="浅色系"><i></i>浅</button>
+          <button type="button" data-theme-btn="dark" title="深色系"><i></i>深</button>
+        </div>
+        <button class="btn ghost" id="btnSchedule">日程</button>
+        <button class="btn ghost" id="btnSettings">设置</button>
+        <button class="icon-btn" id="btnWindow" title="在新窗口打开（摄像头/麦克风需要）">⤢</button>
+        <button class="btn primary" id="btnCall">📹 视频通话</button>
+      </div>
+    </header>
+
+    <div class="poke-banner" id="pokeBanner" hidden>
+      <div class="poke-mark">🐳</div>
+      <div class="poke-body">
+        <b id="pokeText">鱼在【晚上】戳了戳你</b>
+        <span id="pokeMeta">心情：平静</span>
+      </div>
+      <button class="btn small ghost" id="btnPokeRead">知道啦</button>
+      <button class="icon-btn" id="btnPokeClose" aria-label="关闭">✕</button>
+    </div>
+
+    <main class="wall">
+      <section class="col col-left">
+        <div class="card time-card">
+          <div class="tc-head">
+            <div>
+              <span class="eyebrow">现在</span>
+              <b id="tcClock">--:--</b>
+            </div>
+            <span class="phase-tag" id="tcPhase">白天</span>
+          </div>
+          <div class="tc-bar" id="tcBar" aria-hidden="true">
+            <div class="tc-track"><b id="tcCursor"></b></div>
+            <div class="tc-ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <div class="tc-now">
+            <div class="tc-where"><span>她在</span><b id="tcWhere">客厅</b></div>
+            <p id="tcAct">正在读取小屋信号…</p>
+          </div>
+          <div class="tc-vitals">
+            <div class="tc-vital"><span>心情</span><i><em id="tcMood"></em></i><b id="tcMoodV">--</b></div>
+            <div class="tc-vital"><span>体力</span><i><em id="tcEnergy"></em></i><b id="tcEnergyV">--</b></div>
+          </div>
+          <div class="tc-self" id="tcSelf" hidden>
+            <p class="tc-self-row" id="tcProjectRow" hidden><span>给自己的小事</span><b id="tcProject"></b></p>
+            <p class="tc-self-row" id="tcQuestionRow" hidden><span>今天想弄明白</span><b id="tcQuestion"></b></p>
+          </div>
+        </div>
+
+        <div class="card schedule-card">
+          <div class="card-head">
+            <div>
+              <h2>今日日程</h2>
+              <p class="sub" id="scheduleSub">--</p>
+            </div>
+            <button class="icon-btn" id="btnEditSchedule" title="编辑日程">✎</button>
+          </div>
+          <div class="schedule-list" id="scheduleList"></div>
+          <div class="schedule-note" id="scheduleNote"></div>
+        </div>
+      </section>
+
+      <section class="col col-center">
+        <div class="camera" id="camera">
+          <div class="god-view" id="godView">
+            <div class="god-head">
+              <b>大平层 俯瞰</b>
+              <span id="godSub">12 × 8 米 · 6 个室内 + 2 个户外 · 点一间进去</span>
+            </div>
+            <div class="phase-chip" id="phaseChip"><i></i><span id="phaseChipText">白天 · --:--</span></div>
+            <canvas id="godCanvas" class="god-canvas" aria-label="大平层俯视平面图"></canvas>
+            <canvas id="fpCanvas" class="fp-canvas" hidden aria-label="第一人称探房视图"></canvas>
+            <div class="fp-fish-host" id="fpFishHost" hidden></div>
+            <div class="fp-points" id="fpPoints" hidden></div>
+            <div class="fp-doors" id="fpDoors" hidden></div>
+            <div class="god-legend">
+              <span><i class="dot room"></i>屋子</span>
+              <span><i class="dot sand"></i>沙滩</span>
+              <span><i class="dot sea"></i>海</span>
+              <span><i class="dot here"></i>她在这儿</span>
+              <span class="god-hint" id="godHint">点空白回全屋 · Esc 也行</span>
+            </div>
+            <div class="god-note" id="godNote"></div>
+          </div>
+        </div>
+
+        <div class="god-bar" id="godBar">
+          <div class="gb-icon" id="gbIcon">🏠</div>
+          <div class="gb-text">
+            <div class="gb-title"><b id="gbName">整间大平层</b><span id="gbMeta">12 × 8 米 · 走廊 / 厨房 / 客厅 / 她的房间 / 卫生间 / 阳台</span></div>
+            <p id="gbAct">点一间屋子进去看看</p>
+          </div>
+          <div class="gb-actions">
+            <button class="btn small primary" id="gbEnter" hidden>进这间看看</button>
+            <button class="btn small ghost" id="gbTopDown" hidden>俯视这间</button>
+            <button class="btn small primary" id="gbFP" hidden>第一人称</button>
+            <button class="btn small ghost" id="gbBack" hidden>← 回到全屋</button>
+            <button class="btn small ghost" id="btnPhoto" title="让她拍一张">📸 拍一张</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="col col-right">
+        <div class="card status-card">
+          <div class="status-head">
+            <span class="eyebrow">NOW · <span id="statusClock">--:--</span></span>
+          </div>
+          <h2 class="activity" id="activity">正在读取小屋信号…</h2>
+          <p class="where"><span id="whereRoom">客厅</span> · 已停留 <b id="whereSince">--</b></p>
+          <div class="vitals">
+            <div class="vital"><label>心情</label><div class="bar"><i id="barMood"></i></div><span id="valMood">--</span></div>
+            <div class="vital"><label>体力</label><div class="bar"><i id="barEnergy"></i></div><span id="valEnergy">--</span></div>
+            <div class="vital"><label>饱腹</label><div class="bar"><i id="barSatiety"></i></div><span id="valSatiety">--</span></div>
+          </div>
+          <div class="emotion-line">
+            <span class="emotion-chip" id="emotionChip">平静</span>
+            <span class="lonely" id="lonelyText">寂寞 18</span>
+          </div>
+          <div class="theme-line" id="themeLine"></div>
+          <div class="next-line" id="nextLine"></div>
+        </div>
+
+        <div class="card journal-card">
+          <div class="card-head">
+            <h2>小屋日志</h2>
+            <span class="tag" id="journalTag">最近</span>
+          </div>
+          <div class="journal" id="journal"></div>
+        </div>
+
+        <div class="card photo-card" id="photoCard">
+          <div class="card-head">
+            <h2>刚拍的照片</h2>
+            <button class="icon-btn" id="btnPhotoCard" title="拍一张">📷</button>
+          </div>
+          <div class="photo-body" id="photoBody">
+            <div class="photo-empty">还没有照片。点右上角相机，让她拍一张。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <section class="panel-page" id="chatPage" hidden>
+      <div class="panel-shell chat-shell">
+        <aside class="chat-side">
+          <div class="card chat-profile">
+            <div class="chat-avatar">🐳</div>
+            <div><b>花影落闲庭</b><span id="chatStateLine">正在读取…</span></div>
+          </div>
+          <div class="chat-side-block">
+            <h3>表情包</h3>
+            <div class="sticker-grid" id="stickerGrid"></div>
+            <button class="btn small ghost" id="btnUploadSticker">＋ 上传表情包</button>
+            <input type="file" id="stickerFile" accept="image/*" hidden />
+          </div>
+          <div class="chat-side-block">
+            <h3>快捷</h3>
+            <div class="quick-row">
+              <button class="chip-btn" data-quick="你在干嘛呀">你在干嘛呀</button>
+              <button class="chip-btn" data-quick="想我了吗">想我了吗</button>
+              <button class="chip-btn" data-quick="抱抱">抱抱</button>
+              <button class="chip-btn" data-quick="拍张自拍给我">拍张自拍给我</button>
+            </div>
+          </div>
+        </aside>
+        <div class="chat-main">
+          <div class="chat-stream" id="chatStream"></div>
+          <div class="chat-composer">
+            <div class="composer-tools">
+              <button class="icon-btn" id="btnEmoji" title="表情">😊</button>
+              <button class="icon-btn" id="btnChatImage" title="图片">🖼</button>
+              <button class="icon-btn" id="btnChatVoice" title="语音">🎙</button>
+              <button class="icon-btn" id="btnChatVideo" title="视频">🎬</button>
+              <button class="icon-btn" id="btnChatSticker" title="表情包">🐳</button>
+              <span class="hint" id="chatVoiceHint"></span>
+            </div>
+            <div class="composer-row">
+              <textarea id="chatInput" rows="1" maxlength="800" placeholder="和她说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+              <button class="btn primary" id="btnChatSend">发送</button>
+            </div>
+            <div class="emoji-row" id="emojiRow" hidden></div>
+            <input type="file" id="chatFile" accept="image/*,video/*,audio/*" hidden />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-page" id="diaryPage" hidden>
+      <div class="panel-shell diary-shell">
+        <div class="panel-head">
+          <div><h2>花影落闲庭的日记本</h2><p>每天 22 点后她自己写；也可以现在催她写。</p></div>
+          <button class="btn small" id="btnDiaryNow">让她现在写</button>
+        </div>
+        <div class="diary-list" id="diaryList"></div>
+      </div>
+    </section>
+
+    <section class="panel-page" id="moodPage" hidden>
+      <div class="panel-shell mood-shell">
+        <div class="mood-hero">
+          <div class="mood-orb" id="moodOrb">🙂</div>
+          <div>
+            <span class="eyebrow">她现在的心情</span>
+            <h2 id="moodNow">平静</h2>
+            <p id="moodReason">按日程和最近发生的事，由模型判断。</p>
+          </div>
+          <div class="mood-stats">
+            <div class="mood-stat"><b id="moodScore">68</b><span>心情 / 100</span><i class="mini-bar"><em id="moodBar"></em></i></div>
+            <div class="mood-stat"><b id="lonelyScore">18</b><span>寂寞 / 100</span><i class="mini-bar lonely"><em id="lonelyBar"></em></i></div>
+          </div>
+        </div>
+        <div class="mood-grid">
+          <div class="card">
+            <div class="card-head"><h2>最近的心情起伏</h2><span class="tag">生活事件</span></div>
+            <div class="event-list" id="eventList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>情绪词库</h2><span class="tag">12 组</span></div>
+            <div class="word-groups" id="wordGroups"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <footer class="statusbar">
+      <span id="statusLeft">连接中…</span>
+      <span id="statusRight"></span>
+    </footer>
+  </div>
+
+  <!-- 日程编辑 -->
+  <div class="modal" id="scheduleModal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2>编辑今天的日程</h2>
+          <p class="sub">时间用 HH:MM；改完她就照这个过。</p>
+        </div>
+        <button class="icon-btn" data-close="scheduleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <label>今天的主题<input id="schTheme" maxlength="40" placeholder="比如：海风很大的懒散一天" /></label>
+          <label>日程本上的一句话<input id="schNote" maxlength="80" placeholder="她第一人称写的一句话" /></label>
+        </div>
+        <div class="sch-editor" id="schEditor"></div>
+        <div class="modal-actions">
+          <button class="btn ghost small" id="btnAddRow">＋ 加一段</button>
+          <button class="btn ghost small" id="btnRegenSchedule">让鱼鱼自己重写</button>
+          <span class="spacer"></span>
+          <button class="btn" data-close="scheduleModal">取消</button>
+          <button class="btn primary" id="btnSaveSchedule">保存日程</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2>小屋设置</h2>
+          <p class="sub">只影响这个页面和小屋的行为。</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="switch-row"><span>每天让她自己写日程</span><input type="checkbox" id="setAutoSchedule" /></label>
+        <label class="switch-row"><span>视频通话时朗读她的话</span><input type="checkbox" id="setVoice" /></label>
+        <label class="switch-row"><span>监控里她的视线跟随鼠标</span><input type="checkbox" id="setMouseFollow" /></label>
+        <label class="switch-row"><span>出门玩时自动自拍</span><input type="checkbox" id="setAutoSelfie" /></label>
+        <label class="switch-row"><span>把自拍推送到主人会话</span><input type="checkbox" id="setPushSelfie" /></label>
+        <div class="field-row">
+          <label>朗读音调<input type="number" id="setPitch" min="0.5" max="2" step="0.05" /></label>
+          <label>朗读语速<input type="number" id="setRate" min="0.5" max="2" step="0.05" /></label>
+        </div>
+        <label>人设补充（通话用）<textarea id="setPersonaExtra" rows="3" placeholder="比如：最近在学做海鲜饭"></textarea></label>
+        <label>照片画风<textarea id="setPhotoStyle" rows="2" placeholder="留空用内置日系动画生活照风格"></textarea></label>
+
+        <details class="adv-box" id="advBox">
+          <summary>高级设置 · 声音 / 自拍 / 通话 / 勿扰</summary>
+          <div class="adv-grid">
+            <label>语音音色<input type="text" id="setTtsVoice" placeholder="如 tide / alloy" /></label>
+            <label class="switch-row"><span>聊天时朗读她的回复</span><input type="checkbox" id="setChatTts" /></label>
+            <label class="switch-row"><span>通话时视线跟随鼠标</span><input type="checkbox" id="setCallFollow" /></label>
+            <label class="switch-row"><span>出门自动自拍</span><input type="checkbox" id="setSelfieOn" /></label>
+            <label>自拍时段<input type="text" id="setSelfieHours" placeholder="09:00-22:30" /></label>
+            <label>每天最多<input type="number" id="setSelfieDaily" min="1" max="12" /></label>
+            <label>最小间隔（分钟）<input type="number" id="setSelfieMin" min="10" /></label>
+            <label>最大间隔（分钟）<input type="number" id="setSelfieMax" min="20" /></label>
+            <label>拒接概率 %<input type="number" id="setCallRefuse" min="0" max="100" /></label>
+            <label>延迟接通概率 %<input type="number" id="setCallDelay" min="0" max="100" /></label>
+            <label>关摄像头概率 %<input type="number" id="setCallCamOff" min="0" max="100" /></label>
+            <label>生活事件 / 小时 %<input type="number" id="setEventChance" min="0" max="100" /></label>
+            <label class="switch-row"><span>寂寞/难过时戳一戳</span><input type="checkbox" id="setPokeOn" /></label>
+            <label>戳一戳冷却（秒）<input type="number" id="setPokeCooldown" min="600" /></label>
+            <label class="switch-row"><span>戳一戳同时推到 QQ</span><input type="checkbox" id="setPokeQq" /></label>
+            <label class="switch-row"><span>勿扰模式</span><input type="checkbox" id="setDndOn" /></label>
+            <label>勿扰开始<input type="text" id="setDndStart" placeholder="23:00" /></label>
+            <label>勿扰结束<input type="text" id="setDndEnd" placeholder="07:30" /></label>
+            <label class="wide">勿扰应用（逗号分隔进程名）<input type="text" id="setDndApps" placeholder="game.exe,steam.exe" /></label>
+            <label class="wide">生图服务商 JSON<textarea id="setImageProviders" rows="3" placeholder='[{"type":"dashscope","api_key":"...","model":"qwen-image-2.1-turbo"}]'></textarea></label>
+            <label class="wide">音频服务商 JSON<textarea id="setAudioProviders" rows="3" placeholder='[{"type":"openai","base_url":"https://api.xiaomimimo.com/v1","api_key":"...","model":"mimo-v2.5-tts-voicedesign"}]'></textarea></label>
+            <label class="switch-row"><span>允许屏幕共享陪看</span><input type="checkbox" id="setScreenShare" /></label>
+            <label class="switch-row"><span>把她的分享同步到 QQ</span><input type="checkbox" id="setShareQq" /></label>
+          </div>
+        </details>
+        <div class="provider-box" id="providerBox"></div>
+        <div class="modal-actions">
+          <button class="btn ghost small" id="btnRefreshState">刷新状态</button>
+          <span class="spacer"></span>
+          <button class="btn primary" id="btnSaveSettings">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片灯箱 -->
+  <div class="modal lightbox" id="photoModal" hidden>
+    <div class="lightbox-card">
+      <button class="icon-btn" data-close="photoModal">✕</button>
+      <img id="lightboxImg" alt="现场照片" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- 视频通话 -->
+  <div class="call-layer" id="callLayer" hidden>
+    <div class="call-head">
+      <div class="call-title"><span class="live-dot"></span>视频通话 · <b id="callRoom">客厅</b></div>
+      <div class="call-timer" id="callTimer">00:00</div>
+      <button class="icon-btn" id="btnCallClose">✕</button>
+    </div>
+    <div class="call-stage">
+      <div class="call-video" id="callVideo">
+        <div class="cam-bg" id="callBg"></div>
+        <div class="cam-fallback" id="callFallback"></div>
+        <video class="screen-video" id="screenVideo" autoplay muted playsinline hidden></video>
+        <div class="fish-stage call-fish-stage">
+          <div class="fish-shadow"></div>
+          <div class="live2d-host" id="callFishHost"></div>
+        </div>
+        <div class="pip" id="pip">
+          <video id="selfVideo" autoplay muted playsinline></video>
+          <div class="pip-off" id="pipOff">摄像头已关</div>
+          <div class="pip-label">你</div>
+          <div class="pip-mic" id="pipMic"></div>
+        </div>
+        <div class="call-overlay">
+          <span class="call-badge">通话中</span>
+          <div class="cam-time" id="callClock">--:--</div>
+        </div>
+        <div class="call-cam-off" id="callCamOff" hidden>她把摄像头关掉了<span>现在只能听见声音</span></div>
+        <div class="subtitle" id="callSubtitle"></div>
+      </div>
+      <aside class="call-side">
+        <div class="call-transcript" id="transcript"></div>
+        <div class="talk-row">
+          <button class="btn small" id="btnPushTalk">按住说话</button>
+          <input id="callText" placeholder="也可以打字…" maxlength="200" />
+          <button class="btn primary small" id="btnSend">发送</button>
+        </div>
+        <div class="call-controls">
+          <button class="ctl" id="btnMic"><span>🎙</span><small>麦克风</small></button>
+          <button class="ctl" id="btnCam"><span>📷</span><small>摄像头</small></button>
+          <button class="ctl" id="btnScreen"><span>🖥</span><small>共享屏幕</small></button>
+          <button class="ctl hangup" id="btnHangup"><span>📵</span><small>挂断</small></button>
+        </div>
+        <p class="call-note" id="callNote"></p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="../../../../vendor/pixi.min.js"></script>
+  <script src="../../../../vendor/live2dcubismcore.min.js"></script>
+  <script src="../../../../vendor/pixi-live2d-cubism4.min.js"></script>
+  <script src="../../../../live2d.js"></script>
+  <script>
+(function () {
+  window.__ERRORS__ = [];
+  window.addEventListener('error', function (e) { window.__ERRORS__.push(String(e.message || e)); });
+  window.addEventListener('unhandledrejection', function (e) {
+    window.__ERRORS__.push('reject: ' + String((e.reason && e.reason.message) || e.reason));
+  });
+  var STATE = window.__MOCK_STATE__ = {"ok": true, "state": {"room": "living", "room_name": "客厅", "cam": "CAM 04", "outside": false, "place": "", "place_name": "", "place_area": "", "place_blurb": "", "pose": "sit", "activity": "窝在沙发上发呆，尾巴一下一下拍着坐垫", "since": 1794922065.4303422, "elapsed": 0, "mood": 100, "energy": 98, "satiety": 60, "camera": "follow", "day": "2026-11-17", "theme": "宅家日才不是偷懒", "note": "哼，谁说宅一天就是偷懒，我这叫会过日子。", "project": "把捡来的贝壳洗干净分好色，贴成床头一幅小画", "question": "水族馆夜场到底值不值得摸黑跑一趟", "schedule_source": "llm", "describe": "她正在客厅，窝在沙发上发呆，尾巴一下一下拍着坐垫。", "now": "2026-11-17T21:27:45.431339+08:00", "clock": "21:27", "weekday": "周二", "call_active": false, "emotion": "开心", "loneliness": 18, "unread_pokes": 0, "chat_unread": 0, "diary_today": null, "updated_at": 1794922065.4303422}, "schedule": [{"start": "08:51", "end": "09:45", "room": "bedroom", "pose": "lie", "activity": "被子裹成鱼卷，尾巴尖搭在床沿，闹钟响三遍才按掉", "kind": "drive", "why": "被窝里比什么都舒服", "_start": 531, "_end": 585, "status": "past"}, {"start": "09:48", "end": "10:10", "room": "bathroom", "pose": "brush", "activity": "含着牙刷眯着眼，头发翘得像被海风吹过一样", "kind": "drive", "why": "", "_start": 588, "_end": 610, "status": "past"}, {"start": "10:10", "end": "10:55", "room": "kitchen", "pose": "cook", "activity": "煎蛋烤吐司，蛋边焦了一块，也照样塞进嘴里", "kind": "drive", "why": "", "_start": 610, "_end": 655, "status": "past"}, {"start": "10:55", "end": "11:45", "room": "living", "pose": "curl", "activity": "蜷在沙发上开着综艺，眼睛却盯着天花板发呆", "kind": "rest", "why": "", "_start": 655, "_end": 705, "status": "past"}, {"start": "11:48", "end": "12:30", "room": "balcony", "pose": "sit", "activity": "端着热可可去阳台坐着，晒到尾巴尖都暖了", "kind": "agency", "why": "今天的太阳不晒一晒太亏", "_start": 708, "_end": 750, "status": "past"}, {"start": "12:34", "end": "14:10", "room": "bedroom", "pose": "lie", "activity": "说好只躺五分钟，一觉睡到快两点", "kind": "rest", "why": "", "_start": 754, "_end": 850, "status": "past"}, {"start": "14:11", "end": "15:30", "room": "living", "pose": "sit", "activity": "补围裙上掉了线的小鲸鱼刺绣，手指被扎了两下", "kind": "agency", "why": "掉了线的鲸鱼看着怪可怜的", "_start": 851, "_end": 930, "status": "past"}, {"start": "15:30", "end": "15:55", "room": "entry", "pose": "stand", "activity": "换好鞋站在玄关，想了想又把鞋踢回原位", "kind": "routine", "why": "商店街明天也还在", "_start": 930, "_end": 955, "status": "past"}, {"start": "16:01", "end": "16:45", "room": "bathroom", "pose": "bath", "activity": "泡澡泡到手指发皱，舒服得不想起来", "kind": "drive", "why": "", "_start": 961, "_end": 1005, "status": "past"}, {"start": "16:45", "end": "17:35", "room": "kitchen", "pose": "cook", "activity": "煮一锅海带汤，热气扑在脸上，尝了一口有点咸", "kind": "drive", "why": "", "_start": 1005, "_end": 1055, "status": "past"}, {"start": "17:38", "end": "18:30", "room": "balcony", "pose": "sit", "activity": "抱着膝盖吹夜风，看海面黑漆漆的什么也看不清", "kind": "rest", "why": "", "_start": 1058, "_end": 1110, "status": "past"}, {"start": "18:34", "end": "19:45", "room": "living", "pose": "curl", "activity": "趴在地毯上翻旧漫画，尾巴一下一下拍着地板", "kind": "rest", "why": "", "_start": 1114, "_end": 1185, "status": "past"}, {"start": "19:51", "end": "21:00", "room": "bedroom", "pose": "phone", "activity": "躺在床上刷手机，看到水族馆夜场的推送，点开又退出", "kind": "rest", "why": "", "_start": 1191, "_end": 1260, "status": "past"}, {"start": "21:00", "end": "22:15", "room": "living", "pose": "sit", "activity": "摊开日程本，写下「宅一天怎么了」，笔尖顿了顿", "kind": "routine", "why": "总得给自己留个说法", "_start": 1260, "_end": 1335, "status": "now"}, {"start": "22:15", "end": "23:00", "room": "bathroom", "pose": "brush", "activity": "洗脸敷面膜，泡脚水烫得脚趾都缩了起来", "kind": "drive", "why": "", "_start": 1335, "_end": 1380, "status": "future"}, {"start": "23:00", "end": "24:00", "room": "bedroom", "pose": "sleep", "activity": "钻进被窝卷成鱼卷，尾巴尖垂在床边，灯都懒得关", "kind": "drive", "why": "", "_start": 1380, "_end": 1440, "status": "future"}], "rooms": [{"id": "bedroom", "name": "她的房间", "en": "MASTER BEDROOM", "cam": "CAM 01", "area": "屋子西侧", "scene": "bedroom", "icon": "bed", "plan": "30,64 150,64 150,168 30,168", "label": [90, 116], "wall": "#3b3350", "floor": "#6b4f42", "accent": "#ffc98a", "blurb": "朝海的窗，床单被海风吹得鼓起来，枕头边常年压着没看完的书。", "props": ["床", "窗", "鲸鱼玩偶", "书"], "poses": ["sleep", "lie", "sit", "stretch", "read", "phone"], "activities": {"sleep": "在被子里睡得四仰八叉", "lie": "趴在床上晃脚丫", "sit": "坐在床沿发呆", "stretch": "伸了个很长的懒腰", "read": "窝在床头看绘本", "phone": "躺在床上刷手机"}}, {"id": "bathroom", "name": "卫生间", "en": "BATHROOM", "cam": "CAM 02", "area": "屋子北侧", "scene": "bathroom", "icon": "bath", "plan": "150,64 226,64 226,168 150,168", "label": [188, 112], "wall": "#2c4a52", "floor": "#7a8f92", "accent": "#9be7e1", "blurb": "有浴缸和一整排小黄鸭，镜子上永远留着水汽写的字。", "props": ["浴缸", "小黄鸭", "镜子"], "poses": ["bath", "brush", "mirror", "hum"], "activities": {"bath": "泡在浴缸里唱歌", "brush": "认真刷牙（大概）", "mirror": "对着镜子练习傲娇表情", "hum": "一边洗手一边哼歌"}}, {"id": "entry", "name": "走廊", "en": "ENTRANCE", "cam": "CAM 03", "area": "屋子北侧", "scene": "entry", "icon": "door", "plan": "226,64 330,64 330,168 226,168", "label": [278, 112], "wall": "#4a3b3b", "floor": "#8a6a4f", "accent": "#ffd9a0", "blurb": "门口挂着写有「花影落闲庭」的小木牌，鞋柜上堆着捡回来的贝壳。", "props": ["木牌", "鞋柜", "帆布包"], "poses": ["stand", "change_shoes", "arrive", "leave"], "activities": {"stand": "站在门口找钥匙", "change_shoes": "蹲着换鞋", "arrive": "刚从海边回来，鞋里都是沙", "leave": "正准备出门去海边"}}, {"id": "living", "name": "客厅", "en": "LIVING ROOM", "cam": "CAM 04", "area": "屋子南侧", "scene": "living", "icon": "sofa", "plan": "30,168 212,168 212,334 30,334", "label": [120, 252], "wall": "#39424f", "floor": "#7a5a44", "accent": "#ffbe73", "blurb": "落地窗外就是海。沙发很软，地毯很厚，电视基本只用来放海浪声。", "props": ["沙发", "落地窗", "茶几"], "poses": ["sit", "curl", "stand", "dance", "stretch", "nap"], "activities": {"sit": "窝在沙发上刷手机", "curl": "抱着抱枕在沙发上发呆", "stand": "站在窗边看海", "dance": "跟着音乐乱晃", "stretch": "在地毯上拉伸", "nap": "在沙发上睡着了"}}, {"id": "kitchen", "name": "厨房", "en": "KITCHEN", "cam": "CAM 05", "area": "屋子东南侧", "scene": "kitchen", "icon": "pan", "plan": "212,168 330,168 330,334 212,334", "label": [272, 252], "wall": "#33463f", "floor": "#8a7a5f", "accent": "#ffe29a", "blurb": "灶台上永远有一锅汤。她嘴上说随便煮煮，其实会尝三次咸淡。", "props": ["灶台", "汤锅", "冰箱"], "poses": ["cook", "taste", "wash", "open_fridge"], "activities": {"cook": "踮着脚在灶台前煮汤", "taste": "偷尝汤的咸淡", "wash": "在水池边洗碗", "open_fridge": "开着冰箱门找吃的"}}, {"id": "balcony", "name": "阳台", "en": "BALCONY", "cam": "CAM 06", "area": "屋子南面", "scene": "balcony", "icon": "sun", "plan": "30,334 212,334 212,392 30,392", "label": [120, 366], "wall": "#4d5566", "floor": "#8f7f6a", "accent": "#ffcf8a", "blurb": "木地板被晒得暖暖的，栏杆上晾着泳衣，退潮时能直接下到沙滩。", "props": ["躺椅", "栏杆", "柠檬水"], "poses": ["sit", "lean", "stretch", "watch", "dry_hair"], "activities": {"sit": "坐在阳台晒太阳", "lean": "趴在栏杆上看海", "stretch": "迎着海风伸懒腰", "watch": "托着腮看日落", "dry_hair": "擦着刚洗过的头发"}}, {"id": "beach", "name": "沙滩", "en": "BEACH", "cam": "CAM 07", "area": "屋外沙滩", "scene": "beach", "icon": "umbrella", "plan": "350,150 612,150 690,398 350,398", "label": [470, 250], "wall": "#2f6f8f", "floor": "#e8cfa4", "accent": "#ffd98a", "blurb": "她的私人沙滩。沙子很细，浪很轻，贝壳捡了满满一玻璃罐。", "props": ["遮阳伞", "贝壳", "浪"], "poses": ["walk", "run", "build", "collect", "sit"], "activities": {"walk": "沿海边慢慢走，浪打到脚踝", "run": "追着浪花跑", "build": "蹲在沙地上堆城堡", "collect": "低头捡贝壳", "sit": "坐在沙滩上看海"}}, {"id": "shallows", "name": "浅海", "en": "SHALLOWS", "cam": "CAM 08", "area": "屋外浅滩", "scene": "shallows", "icon": "wave", "plan": "618,210 744,210 744,398 618,398", "label": [676, 300], "wall": "#1f6f86", "floor": "#3fa3b8", "accent": "#a8f0ff", "blurb": "水只到腰，能看见脚背和小鱼。她在这里会不自觉露出尾巴。", "props": ["水光", "小鱼", "浮标"], "poses": ["swim", "float", "splash", "dive", "tail"], "activities": {"swim": "在浅海里游来游去", "float": "仰面漂在水上", "splash": "拍水玩", "dive": "潜下去看小鱼", "tail": "尾巴没藏住，在水面拍了一下"}}], "room_order": ["bedroom", "bathroom", "entry", "living", "kitchen", "balcony", "beach", "shallows"], "places": [{"id": "park", "name": "海风公园", "en": "SEASIDE PARK", "icon": "tree", "area": "屋外 · 沿海步道", "blurb": "长满草的小坡，几张旧长椅，风里全是咸咸的海味和割草的味道。", "props": ["长椅", "草地", "海风"], "poses": ["walk", "sit", "run", "watch", "stretch", "hop"], "activities": {"walk": "沿着草坡慢慢散步", "sit": "坐在长椅上晃腿", "run": "追着一只海鸥跑", "watch": "托着腮看远处的人放风筝", "stretch": "在草地上伸了个大懒腰", "hop": "踩着石板一格一格跳"}, "outside": true}, {"id": "cafe", "name": "海边咖啡馆", "en": "SEASIDE CAFE", "icon": "cup", "area": "屋外 · 街角", "blurb": "木窗正对海，热可可上永远挤着过多的奶油，店里放着轻轻的爵士。", "props": ["热可可", "木窗", "唱片机"], "poses": ["sit", "read", "phone", "taste", "watch"], "activities": {"sit": "捧着热可可小口小口喝", "read": "在窗边看借来的绘本", "phone": "低头给谁发消息又删掉", "taste": "偷吃奶油，嘴角沾了一点", "watch": "看窗外的人来人往"}, "outside": true}, {"id": "bookstore", "name": "旧书店", "en": "OLD BOOKSHOP", "icon": "book", "area": "屋外 · 小巷", "blurb": "从地板堆到天花板的老书，猫在书堆上睡觉，空气里有纸和木头的味道。", "props": ["旧书", "木梯", "猫"], "poses": ["read", "sit", "stand", "stretch"], "activities": {"read": "蹲在书架前翻一本旧画册", "sit": "坐在书堆边看得入神", "stand": "踮脚够最上层的书", "stretch": "伸懒腰时差点碰倒一摞书"}, "outside": true}, {"id": "arcade", "name": "商店街", "en": "SHOPPING STREET", "icon": "shop", "area": "屋外 · 商店街", "blurb": "挂着彩色旗子的老商店街，有扭蛋、章鱼烧和会唱歌的喇叭。", "props": ["扭蛋机", "章鱼烧", "旗子"], "poses": ["walk", "hop", "phone", "taste", "run"], "activities": {"walk": "背着手一家一家逛", "hop": "在扭蛋机前纠结要哪个", "phone": "举着章鱼烧吹气", "taste": "被烫到又舍不得吐", "run": "追着会唱歌的喇叭跑"}, "outside": true}, {"id": "cinema", "name": "电影院", "en": "CINEMA", "icon": "film", "area": "屋外 · 商场三层", "blurb": "老式红丝绒座椅，散场时灯一盏盏亮起来，爆米花桶比她的头还大。", "props": ["红座椅", "银幕", "爆米花"], "poses": ["sit", "curl", "watch", "sleep"], "activities": {"sit": "抱着爆米花看得目不转睛", "curl": "被吓到缩进座椅里", "watch": "盯着银幕，尾巴忘了收", "sleep": "看到一半靠着自己睡着了"}, "outside": true}, {"id": "pier", "name": "海边栈道", "en": "SEA PIER", "icon": "pier", "area": "屋外 · 木栈道", "blurb": "一直伸到海里的木栈道，尽头有盏旧灯，傍晚会有人在钓鱼。", "props": ["木栏杆", "旧灯", "晚霞"], "poses": ["walk", "lean", "watch", "sit", "tail"], "activities": {"walk": "沿着栈道走到尽头", "lean": "趴在栏杆上看海", "watch": "看钓鱼的人收线", "sit": "坐在栈道边晃脚", "tail": "尾巴垂到水面上，被路过的小鱼啄了一下"}, "outside": true}, {"id": "aquarium", "name": "水族馆", "en": "AQUARIUM", "icon": "fish", "area": "屋外 · 海湾另一头", "blurb": "蓝色的隧道，鱼群从头顶游过，她会盯着看很久，然后小声说“也就那样”。", "props": ["海底隧道", "鱼群", "水光"], "poses": ["walk", "stand", "watch", "tail", "phone"], "activities": {"walk": "在海底隧道里慢慢走", "stand": "贴着玻璃看鱼", "watch": "仰头看鳐鱼游过头顶", "tail": "尾巴不自觉跟着鱼群摆", "phone": "偷偷拍一张鱼发给人"}, "outside": true}, {"id": "nightmarket", "name": "夜市", "en": "NIGHT MARKET", "icon": "lantern", "area": "屋外 · 码头广场", "blurb": "一串串灯笼，烤鱿鱼的烟，捞金鱼的摊子，海风把音乐吹得忽远忽近。", "props": ["灯笼", "烤鱿鱼", "金鱼摊"], "poses": ["walk", "hop", "taste", "laugh", "watch"], "activities": {"walk": "在灯笼底下慢慢逛", "hop": "蹲在摊子前捞金鱼", "taste": "边走边吃烤鱿鱼", "laugh": "被摊主的笑话逗笑", "watch": "抬头看远处的摩天轮"}, "outside": true}], "place_order": ["park", "cafe", "bookstore", "arcade", "cinema", "pier", "aquarium", "nightmarket"], "slots": [], "plan": {"w": 760, "h": 430}, "media": {"rooms": {}, "photo": null}, "providers": {"count": 1, "names": ["mock"], "errors": []}, "capabilities": {"auto_schedule": true, "auto_background": false, "image": true, "llm": true, "photo_size": "1024*1024", "version": "1.1.0", "build": "mock", "live2d": true}, "settings": {"auto_schedule": true, "voice_enabled": true, "voice_pitch": 1.35, "voice_rate": 1.08, "call_mouse_follow": true, "call_voice_wait": 45, "call_voice_fallback": "browser"}, "journal": [{"at": 1794922065.431339, "text": "她把阳台的门推开了一条缝"}], "photo": null};
+  var Q = new URLSearchParams(location.search);
+  // 截图用：?mroom=bedroom&mpose=sleep&mact=...&mclock=23:40
+  if (Q.get('mroom')) {
+    var rid = Q.get('mroom');
+    STATE.state.room = rid;
+    STATE.state.outside = !STATE.rooms.some(function (r) { return r.id === rid; });
+    var hit = STATE.rooms.concat(STATE.places || []).filter(function (r) { return r.id === rid; })[0];
+    STATE.state.room_name = hit ? hit.name : rid;
+    STATE.state.place_name = STATE.state.outside ? (hit ? hit.name : rid) : '';
+  }
+  if (Q.get('mpose')) STATE.state.pose = Q.get('mpose');
+  if (Q.get('mact')) STATE.state.activity = Q.get('mact');
+  // 她自己的小事 / 想知道的事：mproj= 空串就能验证「没有就不显示」
+  if (Q.get('mproj') !== null) STATE.state.project = Q.get('mproj');
+  if (Q.get('mques') !== null) STATE.state.question = Q.get('mques');
+  if (Q.get('mclock')) STATE.state.clock = Q.get('mclock');
+  if (Q.get('t')) STATE.state.clock = Q.get('t');
+  // 截图时把日程的 past/now/future 也按 t 重算，免得高亮行和左上角时钟不是同一时刻
+  if (Q.get('t') && /^\d{1,2}:\d{2}$/.test(Q.get('t')) && STATE.schedule) {
+    var mk = function (v) { var a = String(v || '0:0').split(':'); return (Number(a[0]) || 0) * 60 + (Number(a[1]) || 0); };
+    var t0 = mk(Q.get('t'));
+    STATE.schedule.forEach(function (it) {
+      var s = mk(it.start), e = mk(it.end);
+      it.status = e <= t0 ? 'past' : (s <= t0 && t0 < e ? 'now' : 'future');
+    });
+  }
+  if (Q.get('mmood')) STATE.state.mood = Number(Q.get('mmood'));
+  if (Q.get('fb')) STATE.settings.call_voice_fallback = Q.get('fb');
+  if (Q.get('menergy')) STATE.state.energy = Number(Q.get('menergy'));
+  var real = window.fetch ? window.fetch.bind(window) : null;
+  var json = function (obj) {
+    return new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  window.fetch = function (url, opts) {
+    var u = String(url);
+    if (u.indexOf('/api/v1/plugins/extensions/test') === 0) {
+      if (u.indexOf('/house/state') >= 0) return Promise.resolve(json(STATE));
+      if (u.indexOf('/house/call/start') >= 0) {
+        return Promise.resolve(json({
+          ok: true, state: STATE.state, media: STATE.media,
+          greeting: { reply: '喂？听得见吗——你那边怎么这么安静。', motion: 'wave', expression: 'smile', gaze: 'camera' },
+        }));
+      }
+      if (u.indexOf('/house/call/turn') >= 0) {
+        return Promise.resolve(json({
+          ok: true, state: STATE.state,
+          reply: { reply: '……才没有在等你呢。', motion: 'shy', expression: 'blush', gaze: 'away' },
+        }));
+      }
+      if (u.indexOf('/house/call/end') >= 0) return Promise.resolve(json({ ok: true }));
+      if (u.indexOf('/house/chat/tts') >= 0) {
+        if (Q.get('ttsfail')) return Promise.resolve(new Response('', { status: 503 }));
+        return Promise.resolve(json({
+          ok: true, mime: 'audio/wav', provider: 'mock·音色', cached: false, wait: 45,
+          audio: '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',
+        }));
+      }
+      return Promise.resolve(json({ ok: true }));
+    }
+    if (u.indexOf('/house/image/') >= 0) return Promise.resolve(new Response('', { status: 404 }));
+    return real ? real(url, opts) : Promise.resolve(json({ ok: true }));
+  };
+})();
+</script>
+  <script src="../../../../app.js"></script>
+  <script src="../../../../god2d.js"></script>
+  <script src="../../../../fp3d.js"></script>
+  <script src="../../../../studio.js"></script>
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var errs = function () { return window.__ERRORS__ || []; };
+  function report(tag, extra) {
+    document.title = (errs().length ? 'ERR ' + errs().join(' | ') : tag) + ' ' + (extra || '');
+  }
+  function debug() {
+    if (Q.get('nodb')) return;
+    try {
+      var s = window.HouseGod ? HouseGod.stats() : {};
+      var cv = document.getElementById('godCanvas');
+      var r = cv ? cv.getBoundingClientRect() : { width: 0, height: 0 };
+      var dbg = document.createElement('pre');
+      dbg.id = 'debug';
+      dbg.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;color:#bff;font:11px monospace;background:rgba(0,0,0,.72);padding:6px 9px;border-radius:6px;white-space:pre-wrap;line-height:1.5';
+      dbg.textContent = 'canvas=' + Math.round(r.width) + 'x' + Math.round(r.height) +
+        ' cam=' + (window.HouseGod ? HouseGod.cam.zoom.toFixed(3) + '@' + HouseGod.cam.x.toFixed(0) + ',' + HouseGod.cam.y.toFixed(0) : '?') +
+        ' iw=' + window.innerWidth + ' ih=' + window.innerHeight + ' dpr=' + window.devicePixelRatio +
+        ' bodyH=' + document.body.scrollHeight +
+        ' phase=' + s.phase + ' bake=' + s.bakeMs + 'ms' +
+        ' mode=' + s.mode + ' asleep=' + s.asleep + ' lamps=' + s.lamps +
+        ' fp=' + (window.HouseFP ? HouseFP.stats().room + '/' + HouseFP.stats().pointLabel + '/her=' + HouseFP.stats().her + '/bake=' + HouseFP.stats().bakeMs + 'ms' : '-') +
+        ' errs=' + errs().length + (errs().length ? ' :: ' + errs().join(' | ') : '');
+      document.body.appendChild(dbg);
+      report('OK', dbg.textContent);
+    } catch (e) { document.title = 'DBG-ERR ' + e.message; }
+  }
+  if (Q.get('god')) {
+    setTimeout(debug, 2600);
+    if (Q.get('peek')) {
+      setTimeout(function () { if (window.houseGod) window.houseGod.focus(Q.get('peek')); }, 1000);
+    }
+    // 真点一下：验证 canvas 的命中 + peek + 按钮全链路
+    if (Q.get('click')) {
+      setTimeout(function () {
+        try {
+          var cv = document.getElementById('godCanvas');
+          var c = HouseGod.roomCenter(Q.get('click'));
+          var r = cv.getBoundingClientRect();
+          var x = r.left + (c[0] - HouseGod.cam.x) * HouseGod.cam.zoom;
+          var y = r.top + (c[1] - HouseGod.cam.y) * HouseGod.cam.zoom;
+          ['pointerdown', 'pointerup'].forEach(function (type) {
+            cv.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: x, clientY: y }));
+          });
+          if (Q.get('enter')) {
+            setTimeout(function () { var b = document.getElementById('gbEnter'); if (b && !b.hidden) b.click(); }, 1400);
+          }
+        } catch (e) { (window.__ERRORS__ = window.__ERRORS__ || []).push('click: ' + e.message); }
+      }, 900);
+    }
+    return;
+  }
+  setTimeout(function () {
+    try { if (window.openCall) openCall(); } catch (e) { (window.__ERRORS__ = window.__ERRORS__ || []).push('openCall: ' + e.message); }
+    setTimeout(function () {
+      try { if (window.sendCallText) sendCallText('你在干嘛呢'); } catch (e) { (window.__ERRORS__ = window.__ERRORS__ || []).push('turn: ' + e.message); }
+    }, 3200);
+    setTimeout(function () {
+      var live = document.querySelector('#callFishHost canvas');
+      report('OK', 'canvas=' + (live ? live.width + 'x' + live.height : 'none'));
+      debug();
+    }, 6000);
+  }, 1200);
+})();
+</script>
+</body>
+</html>
+

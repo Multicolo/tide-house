@@ -1,0 +1,23 @@
+[Unit]
+Description=Tide House config panel (潮汐小屋 配置层)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tide-house
+# 令牌放这里，别写进命令行（命令行会出现在 ps 里）
+EnvironmentFile=-/etc/tide-config.env
+ExecStart=/usr/bin/python3 /opt/tide-house/panel/server.py --host 127.0.0.1 --port 8901 --data-root /opt/qqbot/astrbot-data
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+# 收窄权限：只读系统，只允许写数据目录与自己的临时目录
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/qqbot/astrbot-data
+
+[Install]
+WantedBy=multi-user.target

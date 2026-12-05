@@ -1,0 +1,6 @@
+name: astrbot_plugin_tide_house
+display_name: 潮汐小屋
+desc: 让花影落闲庭住进靠海的大平层（她的房间/卫生间/走廊/客厅/厨房/阳台/沙滩/浅海），按她自己的日程生活：身体的事、日常、她自己想做的事和歇着分开记，允许空档和改主意。网页是整屋俯视平面，跟真实时钟走五段光照，点房间能推门进第一人称探房（站/坐用 Live2D）；问她在干嘛会生成现场照片；还能打视频通话，由她自己挑动作和表情。
+version: v1.4.0
+author: 花影落闲庭
+repo: "https://github.com/Multicolo/tide-house"

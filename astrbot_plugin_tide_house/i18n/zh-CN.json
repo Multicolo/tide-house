@@ -1,0 +1,16 @@
+{
+  "metadata": {
+    "display_name": "潮汐小屋",
+    "desc": "花影落闲庭住进潮汐小屋，网页实时监控、Live2D 会动会看她、现场照片和视频通话。"
+  },
+  "views": {
+    "house": {
+      "title": "潮汐小屋"
+    }
+  },
+  "pages": {
+    "house": {
+      "title": "潮汐小屋"
+    }
+  }
+}

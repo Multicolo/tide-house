@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-house-theme="pink">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>潮汐小屋</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">🐳</div>
+        <div class="brand-text">
+          <h1>潮汐小屋</h1>
+          <p><span class="live-dot"></span><span id="liveLabel">潮汐小屋</span></p>
+        </div>
+      </div>
+      <div class="clock">
+        <div id="clock">--:--</div>
+        <div id="date">--</div>
+      </div>
+      <nav class="view-tabs" id="viewTabs" aria-label="小屋页面">
+        <button type="button" data-view="monitor" class="active">小屋</button>
+        <button type="button" data-view="chat">聊天<i class="tab-dot" id="chatDot" hidden></i></button>
+        <button type="button" data-view="diary">日记</button>
+        <button type="button" data-view="mood">心情</button>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnNotify" aria-pressed="false" title="戳一戳强提醒">🔔</button>
+        <div class="theme-switch" id="themeSwitch" role="group" aria-label="界面主题">
+          <button type="button" data-theme-btn="pink" title="粉色系"><i></i>粉</button>
+          <button type="button" data-theme-btn="light" title="浅色系"><i></i>浅</button>
+          <button type="button" data-theme-btn="dark" title="深色系"><i></i>深</button>
+        </div>
+        <button class="btn ghost" id="btnSchedule">日程</button>
+        <button class="btn ghost" id="btnSettings">设置</button>
+        <button class="icon-btn" id="btnWindow" title="在新窗口打开（摄像头/麦克风需要）">⤢</button>
+        <button class="btn primary" id="btnCall">📹 视频通话</button>
+      </div>
+    </header>
+
+    <div class="poke-banner" id="pokeBanner" hidden>
+      <div class="poke-mark">🐳</div>
+      <div class="poke-body">
+        <b id="pokeText">鱼在【晚上】戳了戳你</b>
+        <span id="pokeMeta">心情：平静</span>
+      </div>
+      <button class="btn small ghost" id="btnPokeRead">知道啦</button>
+      <button class="icon-btn" id="btnPokeClose" aria-label="关闭">✕</button>
+    </div>
+
+    <main class="wall">
+      <section class="col col-left">
+        <div class="card time-card">
+          <div class="tc-head">
+            <div>
+              <span class="eyebrow">现在</span>
+              <b id="tcClock">--:--</b>
+            </div>
+            <span class="phase-tag" id="tcPhase">白天</span>
+          </div>
+          <div class="tc-bar" id="tcBar" aria-hidden="true">
+            <div class="tc-track"><b id="tcCursor"></b></div>
+            <div class="tc-ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+          </div>
+          <div class="tc-now">
+            <div class="tc-where"><span>她在</span><b id="tcWhere">客厅</b></div>
+            <p id="tcAct">正在读取小屋信号…</p>
+          </div>
+          <div class="tc-vitals">
+            <div class="tc-vital"><span>心情</span><i><em id="tcMood"></em></i><b id="tcMoodV">--</b></div>
+            <div class="tc-vital"><span>体力</span><i><em id="tcEnergy"></em></i><b id="tcEnergyV">--</b></div>
+          </div>
+          <div class="tc-self" id="tcSelf" hidden>
+            <p class="tc-self-row" id="tcProjectRow" hidden><span>给自己的小事</span><b id="tcProject"></b></p>
+            <p class="tc-self-row" id="tcQuestionRow" hidden><span>今天想弄明白</span><b id="tcQuestion"></b></p>
+          </div>
+        </div>
+
+        <div class="card schedule-card">
+          <div class="card-head">
+            <div>
+              <h2>今日日程</h2>
+              <p class="sub" id="scheduleSub">--</p>
+            </div>
+            <button class="icon-btn" id="btnEditSchedule" title="编辑日程">✎</button>
+          </div>
+          <div class="schedule-list" id="scheduleList"></div>
+          <div class="schedule-note" id="scheduleNote"></div>
+        </div>
+      </section>
+
+      <section class="col col-center">
+        <div class="camera" id="camera">
+          <div class="god-view" id="godView">
+            <div class="god-head">
+              <b>大平层 俯瞰</b>
+              <span id="godSub">12 × 8 米 · 6 个室内 + 2 个户外 · 点一间进去</span>
+            </div>
+            <div class="phase-chip" id="phaseChip"><i></i><span id="phaseChipText">白天 · --:--</span></div>
+            <canvas id="godCanvas" class="god-canvas" aria-label="大平层俯视平面图"></canvas>
+            <canvas id="fpCanvas" class="fp-canvas" hidden aria-label="第一人称探房视图"></canvas>
+            <div class="fp-fish-host" id="fpFishHost" hidden></div>
+            <div class="fp-points" id="fpPoints" hidden></div>
+            <div class="fp-doors" id="fpDoors" hidden></div>
+            <div class="god-legend">
+              <span><i class="dot room"></i>屋子</span>
+              <span><i class="dot sand"></i>沙滩</span>
+              <span><i class="dot sea"></i>海</span>
+              <span><i class="dot here"></i>她在这儿</span>
+              <span class="god-hint" id="godHint">点空白回全屋 · Esc 也行</span>
+            </div>
+            <div class="god-note" id="godNote"></div>
+          </div>
+        </div>
+
+        <div class="god-bar" id="godBar">
+          <div class="gb-icon" id="gbIcon">🏠</div>
+          <div class="gb-text">
+            <div class="gb-title"><b id="gbName">整间大平层</b><span id="gbMeta">12 × 8 米 · 走廊 / 厨房 / 客厅 / 她的房间 / 卫生间 / 阳台</span></div>
+            <p id="gbAct">点一间屋子进去看看</p>
+          </div>
+          <div class="gb-actions">
+            <button class="btn small primary" id="gbEnter" hidden>进这间看看</button>
+            <button class="btn small ghost" id="gbTopDown" hidden>俯视这间</button>
+            <button class="btn small primary" id="gbFP" hidden>第一人称</button>
+            <button class="btn small ghost" id="gbBack" hidden>← 回到全屋</button>
+            <button class="btn small ghost" id="btnPhoto" title="让她拍一张">📸 拍一张</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="col col-right">
+        <div class="card status-card">
+          <div class="status-head">
+            <span class="eyebrow">NOW · <span id="statusClock">--:--</span></span>
+          </div>
+          <h2 class="activity" id="activity">正在读取小屋信号…</h2>
+          <p class="where"><span id="whereRoom">客厅</span> · 已停留 <b id="whereSince">--</b></p>
+          <div class="vitals">
+            <div class="vital"><label>心情</label><div class="bar"><i id="barMood"></i></div><span id="valMood">--</span></div>
+            <div class="vital"><label>体力</label><div class="bar"><i id="barEnergy"></i></div><span id="valEnergy">--</span></div>
+            <div class="vital"><label>饱腹</label><div class="bar"><i id="barSatiety"></i></div><span id="valSatiety">--</span></div>
+          </div>
+          <div class="emotion-line">
+            <span class="emotion-chip" id="emotionChip">平静</span>
+            <span class="lonely" id="lonelyText">寂寞 18</span>
+          </div>
+          <div class="theme-line" id="themeLine"></div>
+          <div class="next-line" id="nextLine"></div>
+        </div>
+
+        <div class="card journal-card">
+          <div class="card-head">
+            <h2>小屋日志</h2>
+            <span class="tag" id="journalTag">最近</span>
+          </div>
+          <div class="journal" id="journal"></div>
+        </div>
+
+        <div class="card photo-card" id="photoCard">
+          <div class="card-head">
+            <h2>刚拍的照片</h2>
+            <button class="icon-btn" id="btnPhotoCard" title="拍一张">📷</button>
+          </div>
+          <div class="photo-body" id="photoBody">
+            <div class="photo-empty">还没有照片。点右上角相机，让她拍一张。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <section class="panel-page" id="chatPage" hidden>
+      <div class="panel-shell chat-shell">
+        <aside class="chat-side">
+          <div class="card chat-profile">
+            <div class="chat-avatar">🐳</div>
+            <div><b>花影落闲庭</b><span id="chatStateLine">正在读取…</span></div>
+          </div>
+          <div class="chat-side-block">
+            <h3>表情包</h3>
+            <div class="sticker-grid" id="stickerGrid"></div>
+            <button class="btn small ghost" id="btnUploadSticker">＋ 上传表情包</button>
+            <input type="file" id="stickerFile" accept="image/*" hidden />
+          </div>
+          <div class="chat-side-block">
+            <h3>快捷</h3>
+            <div class="quick-row">
+              <button class="chip-btn" data-quick="你在干嘛呀">你在干嘛呀</button>
+              <button class="chip-btn" data-quick="想我了吗">想我了吗</button>
+              <button class="chip-btn" data-quick="抱抱">抱抱</button>
+              <button class="chip-btn" data-quick="拍张自拍给我">拍张自拍给我</button>
+            </div>
+          </div>
+        </aside>
+        <div class="chat-main">
+          <div class="chat-stream" id="chatStream"></div>
+          <div class="chat-composer">
+            <div class="composer-tools">
+              <button class="icon-btn" id="btnEmoji" title="表情">😊</button>
+              <button class="icon-btn" id="btnChatImage" title="图片">🖼</button>
+              <button class="icon-btn" id="btnChatVoice" title="语音">🎙</button>
+              <button class="icon-btn" id="btnChatVideo" title="视频">🎬</button>
+              <button class="icon-btn" id="btnChatSticker" title="表情包">🐳</button>
+              <span class="hint" id="chatVoiceHint"></span>
+            </div>
+            <div class="composer-row">
+              <textarea id="chatInput" rows="1" maxlength="800" placeholder="和她说点什么…（Enter 发送，Shift+Enter 换行）"></textarea>
+              <button class="btn primary" id="btnChatSend">发送</button>
+            </div>
+            <div class="emoji-row" id="emojiRow" hidden></div>
+            <input type="file" id="chatFile" accept="image/*,video/*,audio/*" hidden />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel-page" id="diaryPage" hidden>
+      <div class="panel-shell diary-shell">
+        <div class="panel-head">
+          <div><h2>花影落闲庭的日记本</h2><p>每天 22 点后她自己写；也可以现在催她写。</p></div>
+          <button class="btn small" id="btnDiaryNow">让她现在写</button>
+        </div>
+        <div class="diary-list" id="diaryList"></div>
+      </div>
+    </section>
+
+    <section class="panel-page" id="moodPage" hidden>
+      <div class="panel-shell mood-shell">
+        <div class="mood-hero">
+          <div class="mood-orb" id="moodOrb">🙂</div>
+          <div>
+            <span class="eyebrow">她现在的心情</span>
+            <h2 id="moodNow">平静</h2>
+            <p id="moodReason">按日程和最近发生的事，由模型判断。</p>
+          </div>
+          <div class="mood-stats">
+            <div class="mood-stat"><b id="moodScore">68</b><span>心情 / 100</span><i class="mini-bar"><em id="moodBar"></em></i></div>
+            <div class="mood-stat"><b id="lonelyScore">18</b><span>寂寞 / 100</span><i class="mini-bar lonely"><em id="lonelyBar"></em></i></div>
+          </div>
+        </div>
+        <div class="mood-grid">
+          <div class="card">
+            <div class="card-head"><h2>最近的心情起伏</h2><span class="tag">生活事件</span></div>
+            <div class="event-list" id="eventList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>情绪词库</h2><span class="tag">12 组</span></div>
+            <div class="word-groups" id="wordGroups"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <footer class="statusbar">
+      <span id="statusLeft">连接中…</span>
+      <span id="statusRight"></span>
+    </footer>
+  </div>
+
+  <!-- 日程编辑 -->
+  <div class="modal" id="scheduleModal" hidden>
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <div>
+          <h2>编辑今天的日程</h2>
+          <p class="sub">时间用 HH:MM；改完她就照这个过。</p>
+        </div>
+        <button class="icon-btn" data-close="scheduleModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <label>今天的主题<input id="schTheme" maxlength="40" placeholder="比如：海风很大的懒散一天" /></label>
+          <label>日程本上的一句话<input id="schNote" maxlength="80" placeholder="她第一人称写的一句话" /></label>
+        </div>
+        <div class="sch-editor" id="schEditor"></div>
+        <div class="modal-actions">
+          <button class="btn ghost small" id="btnAddRow">＋ 加一段</button>
+          <button class="btn ghost small" id="btnRegenSchedule">让鱼鱼自己重写</button>
+          <span class="spacer"></span>
+          <button class="btn" data-close="scheduleModal">取消</button>
+          <button class="btn primary" id="btnSaveSchedule">保存日程</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2>小屋设置</h2>
+          <p class="sub">只影响这个页面和小屋的行为。</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="switch-row"><span>每天让她自己写日程</span><input type="checkbox" id="setAutoSchedule" /></label>
+        <label class="switch-row"><span>视频通话时朗读她的话</span><input type="checkbox" id="setVoice" /></label>
+        <label class="switch-row"><span>监控里她的视线跟随鼠标</span><input type="checkbox" id="setMouseFollow" /></label>
+        <label class="switch-row"><span>出门玩时自动自拍</span><input type="checkbox" id="setAutoSelfie" /></label>
+        <label class="switch-row"><span>把自拍推送到主人会话</span><input type="checkbox" id="setPushSelfie" /></label>
+        <div class="field-row">
+          <label>朗读音调<input type="number" id="setPitch" min="0.5" max="2" step="0.05" /></label>
+          <label>朗读语速<input type="number" id="setRate" min="0.5" max="2" step="0.05" /></label>
+        </div>
+        <label>人设补充（通话用）<textarea id="setPersonaExtra" rows="3" placeholder="比如：最近在学做海鲜饭"></textarea></label>
+        <label>照片画风<textarea id="setPhotoStyle" rows="2" placeholder="留空用内置日系动画生活照风格"></textarea></label>
+
+        <details class="adv-box" id="advBox">
+          <summary>高级设置 · 声音 / 自拍 / 通话 / 勿扰</summary>
+          <div class="adv-grid">
+            <label>语音音色<input type="text" id="setTtsVoice" placeholder="如 tide / alloy" /></label>
+            <label class="switch-row"><span>聊天时朗读她的回复</span><input type="checkbox" id="setChatTts" /></label>
+            <label class="switch-row"><span>通话时视线跟随鼠标</span><input type="checkbox" id="setCallFollow" /></label>
+            <label class="switch-row"><span>出门自动自拍</span><input type="checkbox" id="setSelfieOn" /></label>
+            <label>自拍时段<input type="text" id="setSelfieHours" placeholder="09:00-22:30" /></label>
+            <label>每天最多<input type="number" id="setSelfieDaily" min="1" max="12" /></label>
+            <label>最小间隔（分钟）<input type="number" id="setSelfieMin" min="10" /></label>
+            <label>最大间隔（分钟）<input type="number" id="setSelfieMax" min="20" /></label>
+            <label>拒接概率 %<input type="number" id="setCallRefuse" min="0" max="100" /></label>
+            <label>延迟接通概率 %<input type="number" id="setCallDelay" min="0" max="100" /></label>
+            <label>关摄像头概率 %<input type="number" id="setCallCamOff" min="0" max="100" /></label>
+            <label>生活事件 / 小时 %<input type="number" id="setEventChance" min="0" max="100" /></label>
+            <label class="switch-row"><span>寂寞/难过时戳一戳</span><input type="checkbox" id="setPokeOn" /></label>
+            <label>戳一戳冷却（秒）<input type="number" id="setPokeCooldown" min="600" /></label>
+            <label class="switch-row"><span>戳一戳同时推到 QQ</span><input type="checkbox" id="setPokeQq" /></label>
+            <label class="switch-row"><span>勿扰模式</span><input type="checkbox" id="setDndOn" /></label>
+            <label>勿扰开始<input type="text" id="setDndStart" placeholder="23:00" /></label>
+            <label>勿扰结束<input type="text" id="setDndEnd" placeholder="07:30" /></label>
+            <label class="wide">勿扰应用（逗号分隔进程名）<input type="text" id="setDndApps" placeholder="game.exe,steam.exe" /></label>
+            <label class="wide">生图服务商 JSON<textarea id="setImageProviders" rows="3" placeholder='[{"type":"dashscope","api_key":"...","model":"qwen-image-2.1-turbo"}]'></textarea></label>
+            <label class="wide">音频服务商 JSON<textarea id="setAudioProviders" rows="3" placeholder='[{"type":"openai","base_url":"https://api.xiaomimimo.com/v1","api_key":"...","model":"mimo-v2.5-tts-voicedesign"}]'></textarea></label>
+            <label class="switch-row"><span>允许屏幕共享陪看</span><input type="checkbox" id="setScreenShare" /></label>
+            <label class="switch-row"><span>把她的分享同步到 QQ</span><input type="checkbox" id="setShareQq" /></label>
+          </div>
+        </details>
+        <div class="provider-box" id="providerBox"></div>
+        <div class="modal-actions">
+          <button class="btn ghost small" id="btnRefreshState">刷新状态</button>
+          <span class="spacer"></span>
+          <button class="btn primary" id="btnSaveSettings">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片灯箱 -->
+  <div class="modal lightbox" id="photoModal" hidden>
+    <div class="lightbox-card">
+      <button class="icon-btn" data-close="photoModal">✕</button>
+      <img id="lightboxImg" alt="现场照片" />
+      <p id="lightboxCaption"></p>
+    </div>
+  </div>
+
+  <!-- 视频通话 -->
+  <div class="call-layer" id="callLayer" hidden>
+    <div class="call-head">
+      <div class="call-title"><span class="live-dot"></span>视频通话 · <b id="callRoom">客厅</b></div>
+      <div class="call-timer" id="callTimer">00:00</div>
+      <button class="icon-btn" id="btnCallClose">✕</button>
+    </div>
+    <div class="call-stage">
+      <div class="call-video" id="callVideo">
+        <div class="cam-bg" id="callBg"></div>
+        <div class="cam-fallback" id="callFallback"></div>
+        <video class="screen-video" id="screenVideo" autoplay muted playsinline hidden></video>
+        <div class="fish-stage call-fish-stage">
+          <div class="fish-shadow"></div>
+          <div class="live2d-host" id="callFishHost"></div>
+        </div>
+        <div class="pip" id="pip">
+          <video id="selfVideo" autoplay muted playsinline></video>
+          <div class="pip-off" id="pipOff">摄像头已关</div>
+          <div class="pip-label">你</div>
+          <div class="pip-mic" id="pipMic"></div>
+        </div>
+        <div class="call-overlay">
+          <span class="call-badge">通话中</span>
+          <div class="cam-time" id="callClock">--:--</div>
+        </div>
+        <div class="call-cam-off" id="callCamOff" hidden>她把摄像头关掉了<span>现在只能听见声音</span></div>
+        <div class="subtitle" id="callSubtitle"></div>
+      </div>
+      <aside class="call-side">
+        <div class="call-transcript" id="transcript"></div>
+        <div class="talk-row">
+          <button class="btn small" id="btnPushTalk">按住说话</button>
+          <input id="callText" placeholder="也可以打字…" maxlength="200" />
+          <button class="btn primary small" id="btnSend">发送</button>
+        </div>
+        <div class="call-controls">
+          <button class="ctl" id="btnMic"><span>🎙</span><small>麦克风</small></button>
+          <button class="ctl" id="btnCam"><span>📷</span><small>摄像头</small></button>
+          <button class="ctl" id="btnScreen"><span>🖥</span><small>共享屏幕</small></button>
+          <button class="ctl hangup" id="btnHangup"><span>📵</span><small>挂断</small></button>
+        </div>
+        <p class="call-note" id="callNote"></p>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="./vendor/pixi.min.js"></script>
+  <script src="./vendor/live2dcubismcore.min.js"></script>
+  <script src="./vendor/pixi-live2d-cubism4.min.js"></script>
+  <script src="./live2d.js"></script>
+  <script src="./app.js"></script>
+  <script src="./god2d.js"></script>
+  <script src="./fp3d.js"></script>
+  <script src="./studio.js"></script>
+</body>
+</html>
+

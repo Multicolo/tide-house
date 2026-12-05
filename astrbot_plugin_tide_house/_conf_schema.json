@@ -1,0 +1,262 @@
+{
+  "auto_schedule": {
+    "description": "每天让她自己写日程",
+    "type": "bool",
+    "default": true,
+    "hint": "关闭后用内置的固定日程；开启时每天第一次唤醒会调用一次对话模型写当天的日程。"
+  },
+  "timezone": {
+    "description": "小屋时区",
+    "type": "string",
+    "default": "Asia/Shanghai",
+    "hint": "日程、睡觉和起床时间都按这个时区走。"
+  },
+  "memory_api_base": {
+    "description": "记忆接口地址（LivingMemory）",
+    "type": "string",
+    "default": "",
+    "hint": "例如 http://127.0.0.1:9800；留空则记忆星图显示「不可用」，不会假装没记忆。"
+  },
+  "memory_api_path": {
+    "description": "记忆列表路径",
+    "type": "string",
+    "default": "/memories",
+    "hint": "拼在地址后面；默认 /memories。接口不同就改这里。"
+  },
+  "memory_api_key": {
+    "description": "记忆接口令牌（可选）",
+    "type": "string",
+    "default": "",
+    "hint": "需要鉴权时填；会以 Bearer 头发出去。"
+  },  "auto_background": {
+    "description": "自动生成房间背景",
+    "type": "bool",
+    "default": false,
+    "hint": "开启后她走到没背景的房间会自动生成一张；生成较慢，建议先用网页里的按钮手动生成。"
+  },
+  "persona_name": {
+    "description": "人设名字",
+    "type": "string",
+    "default": "花影落闲庭",
+    "hint": "会写进日程和视频通话的提示词。"
+  },
+  "persona_text": {
+    "description": "人设补充（留空自动读取 AstrBot 人设）",
+    "type": "text",
+    "default": "",
+    "hint": "留空会读取当前会话的 AstrBot 人设；填了就优先用这里的文字。"
+  },
+  "persona_extra": {
+    "description": "视频通话额外设定",
+    "type": "text",
+    "default": "",
+    "hint": "比如“最近在学做海鲜饭”“昨天捡到一只寄居蟹”，会加进通话上下文。"
+  },
+  "llm_provider_id": {
+    "description": "写日程/通话用的对话模型 ID",
+    "type": "string",
+    "default": "",
+    "hint": "留空用当前默认对话模型。"
+  },
+  "providers_json": {
+    "description": "生图服务商（JSON）",
+    "type": "text",
+    "default": "",
+    "hint": "与「多模型生图」插件同格式，例如 [{\"name\":\"qwen\",\"type\":\"dashscope\",\"api_key\":\"sk-xxx\",\"model\":\"qwen-image-2.1-turbo\"}]。留空会自动沿用多模型生图插件的配置。"
+  },
+  "image_size": {
+    "description": "现场照片尺寸",
+    "type": "string",
+    "default": "1024*1024"
+  },
+  "room_bg_size": {
+    "description": "房间背景尺寸",
+    "type": "string",
+    "default": "1664*928"
+  },
+  "photo_style": {
+    "description": "照片画风",
+    "type": "text",
+    "default": "",
+    "hint": "留空用内置的日系动画生活照风格。"
+  },
+  "image_timeout": {
+    "description": "单张生图超时（秒）",
+    "type": "int",
+    "default": 240
+  },
+  "llm_timeout": {
+    "description": "模型回复超时（秒）",
+    "type": "int",
+    "default": 60
+  },
+  "voice_enabled": {
+    "description": "视频通话时朗读她的话",
+    "type": "bool",
+    "default": true,
+    "hint": "用浏览器自带的语音合成，不消耗服务器资源。"
+  },
+  "voice_pitch": {
+    "description": "朗读音调",
+    "type": "float",
+    "default": 1.35,
+    "hint": "1.0 是正常，1.3~1.5 更幼。"
+  },
+  "voice_rate": {
+    "description": "朗读语速",
+    "type": "float",
+    "default": 1.08
+  },
+  "owner_umo": {
+    "description": "主人会话（可选）",
+    "type": "string",
+    "default": "",
+    "hint": "填 QQ 会话的 unified_msg_origin，写日程时能读到你的人设；留空用默认人设。"
+  },
+  "auto_selfie": {
+    "description": "外出时自动自拍",
+    "type": "bool",
+    "default": true,
+    "hint": "她出门玩到一会儿后，会自己拍一张带当天背景的自拍，出现在监控页；开启推送后会发到主人会话。"
+  },
+  "push_selfie": {
+    "description": "把自拍推送到主人会话",
+    "type": "bool",
+    "default": true,
+    "hint": "需要填写 owner_umo，否则只在网页里出现。"
+  },
+  "image_providers_json": {
+    "description": "生图服务商（JSON，支持自定义/本地）",
+    "type": "text",
+    "default": "",
+    "hint": "数组格式：[{\"name\":\"千问\",\"type\":\"dashscope\",\"api_key\":\"sk-xxx\",\"api_base\":\"https://dashscope.aliyuncs.com/api/v1\",\"model\":\"qwen-image-2.1-turbo\"},{\"name\":\"本地\",\"type\":\"openai\",\"api_base\":\"http://127.0.0.1:7860/v1\",\"model\":\"sdxl\"}]；留空自动沿用多模型生图插件。"
+  },
+  "audio_providers_json": {
+    "description": "语音服务商（JSON，支持千问/MiMo/本地）",
+    "type": "text",
+    "default": "",
+    "hint": "[{\"name\":\"千问\",\"type\":\"dashscope\",\"api_key\":\"sk-xxx\",\"model\":\"qwen-tts\",\"voice\":\"Cherry\"},{\"name\":\"MiMo\",\"type\":\"openai\",\"api_base\":\"https://api.xiaomimimo.com/v1\",\"api_key\":\"xxx\",\"model\":\"mimo-v2.5-tts-voicedesign\",\"voice\":\"dafeiyu\"}]；本地填 OpenAI 兼容地址。"
+  },
+  "call_voice_wait": {
+    "description": "通话朗读最多等多久（秒）",
+    "type": "int",
+    "default": 45,
+    "hint": "肥鱼音色实测 4~63 秒；超过这个时间就先按兜底处理，不让通话卡住。"
+  },
+  "call_voice_fallback": {
+    "type": "string",
+    "description": "语音慢/失败时怎么办",
+    "default": "browser",
+    "options": [
+      "browser",
+      "off"
+    ],
+    "hint": "browser：回浏览器自带朗读；off：这次只出字幕，不发声。"
+  },
+  "selfie_enabled": {
+    "description": "按日程主动自拍",
+    "type": "bool",
+    "default": true,
+    "hint": "一天主动拍几次，时间与间隔在下面调。"
+  },
+  "selfie_hours": {
+    "description": "自拍时段",
+    "type": "string",
+    "default": "09:00-22:30"
+  },
+  "selfie_min_gap": {
+    "description": "两次自拍最小间隔（分钟）",
+    "type": "int",
+    "default": 90
+  },
+  "selfie_max_gap": {
+    "description": "两次自拍最大间隔（分钟）",
+    "type": "int",
+    "default": 240
+  },
+  "selfie_daily": {
+    "description": "每天最多自拍（张）",
+    "type": "int",
+    "default": 3
+  },
+  "call_refuse_chance": {
+    "description": "忙时拒接概率（%）",
+    "type": "int",
+    "default": 32
+  },
+  "call_delay_chance": {
+    "description": "拒接后过一会儿回拨概率（%）",
+    "type": "int",
+    "default": 55
+  },
+  "call_camera_off_chance": {
+    "description": "忙时关摄像头概率（%）",
+    "type": "int",
+    "default": 30
+  },
+  "event_chance": {
+    "description": "生活事件频率（每小时%）",
+    "type": "int",
+    "default": 22
+  },
+  "poke_enabled": {
+    "description": "寂寞/低落时戳一戳",
+    "type": "bool",
+    "default": true
+  },
+  "poke_cooldown": {
+    "description": "两次戳一戳最小间隔（秒）",
+    "type": "int",
+    "default": 2700
+  },
+  "poke_push_qq": {
+    "description": "戳一戳同时发到 QQ",
+    "type": "bool",
+    "default": false
+  },
+  "dnd_enabled": {
+    "description": "勿扰模式",
+    "type": "bool",
+    "default": false
+  },
+  "dnd_start": {
+    "description": "勿扰开始",
+    "type": "string",
+    "default": "23:30"
+  },
+  "dnd_end": {
+    "description": "勿扰结束",
+    "type": "string",
+    "default": "08:00"
+  },
+  "dnd_apps": {
+    "description": "检测到这些程序运行时勿扰（逗号分隔）",
+    "type": "string",
+    "default": ""
+  },
+  "chat_tts": {
+    "description": "聊天框语音朗读",
+    "type": "bool",
+    "default": true
+  },
+  "tts_voice": {
+    "description": "语音音色（留给服务商）",
+    "type": "string",
+    "default": ""
+  },
+  "screen_share_enabled": {
+    "description": "允许屏幕共享陪看",
+    "type": "bool",
+    "default": true
+  },
+  "share_to_qq": {
+    "description": "主动分享同步发到 QQ",
+    "type": "bool",
+    "default": false
+  },
+  "call_mouse_follow": {
+    "type": "bool",
+    "default": true,
+    "description": "视频通话时她的视线跟随鼠标（电脑端）"
+  }
+}

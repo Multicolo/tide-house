@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN" data-house-theme="pink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮汐小屋 · 生命与画廊</title>
+<style>
+:root{
+  --bg:#0a0c11;--card:#12161f;--ink:#e8ebf2;--muted:#8b93a7;--line:rgba(255,255,255,.12);
+  --acc:#5b8cff;--acc2:#7bd0ff;--ok:#3ecf8e;--warn:#e0a94a;--bad:#e05656;
+}
+html[data-house-theme="pink"]{
+  --bg:#fbeef4;--card:#fff;--ink:#3a1a2b;--muted:#8a6376;--line:rgba(120,50,80,.16);
+  --acc:#e2568f;--acc2:#ff8fb8;
+}
+html[data-house-theme="light"]{
+  --bg:#eef1f8;--card:#fff;--ink:#141a24;--muted:#5f6b85;--line:rgba(20,30,60,.14);
+  --acc:#3b6fe0;--acc2:#5b9cf0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui;padding:20px}
+.wrap{max-width:1000px;margin:0 auto}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:17px;margin:0}
+.sub{color:var(--muted);font-size:12px}
+.themes{margin-left:auto;display:flex;gap:6px}
+.themes button{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;
+  padding:7px 14px;font:inherit;cursor:pointer}
+.tabs button[aria-selected="true"]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 22%,transparent)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+section[hidden]{display:none}
+.vital{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;margin:10px 0}
+.bar{height:9px;border-radius:6px;background:color-mix(in srgb,var(--muted) 22%,transparent);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:var(--ok)}
+.vital.warn .bar>i{background:var(--warn)}
+.vital.bad .bar>i{background:var(--bad)}
+.note{color:var(--muted);font-size:12px}
+.headline{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.pill.bad{color:var(--bad);border-color:var(--bad)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+.pill.ok{color:var(--ok);border-color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--muted) 10%,transparent)}
+.grid img{width:100%;height:120px;object-fit:cover;display:block}
+.grid figcaption{font-size:11px;color:var(--muted);padding:5px 7px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h3{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:500}
+.card .big{font-size:20px;font-weight:600}
+.kv{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);font-size:13px;padding:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>潮汐小屋 · 生命与画廊</h1>
+      <div class="sub" id="stamp">读取中…</div>
+    </div>
+    <div class="themes" id="themes">
+      <button data-t="pink" title="粉"></button>
+      <button data-t="light" title="浅"></button>
+      <button data-t="dark" title="深"></button>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" data-pane="life" aria-selected="true">生命</button>
+    <button role="tab" data-pane="gallery" aria-selected="false">画廊</button>
+    <button role="tab" data-pane="console" aria-selected="false">控制台</button>
+    <button role="tab" data-pane="memory" aria-selected="false">记忆</button>
+  </div>
+
+  <section id="pane-life">
+    <div class="headline"><span class="pill ok" id="lifePill">—</span><span id="lifeNote" class="note"></span></div>
+    <div id="vitals"><div class="empty">还没有读数</div></div>
+  </section>
+
+  <section id="pane-gallery" hidden>
+    <div id="gallery"><div class="empty">还没有照片</div></div>
+  </section>
+
+  <section id="pane-memory" hidden>
+    <div id="memory"><div class="empty">读取中…</div></div>
+  </section>
+
+  <section id="pane-console" hidden>
+    <div class="cards" id="cards"></div>
+  </section>
+</div>
+
+<script>
+const PLUGIN = 'astrbot_plugin_tide_house';
+const BASE = '/api/v1/plugins/extensions/' + PLUGIN;
+const THEME_KEY = 'tidehouse.theme';
+const $ = (s) => document.querySelector(s);
+
+function setTheme(t) {
+  document.documentElement.dataset.houseTheme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch (_) {}
+}
+setTheme(localStorage.getItem(THEME_KEY) || 'pink');
+$('#themes').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-t]');
+  if (b) setTheme(b.dataset.t);
+});
+
+document.querySelector('.tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pane]');
+  if (!b) return;
+  document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+  for (const pane of ['life', 'gallery', 'console', 'memory']) {
+    $('#pane-' + pane).hidden = pane !== b.dataset.pane;
+  }
+});
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function renderLife(data) {
+  const box = $('#vitals');
+  box.innerHTML = '';
+  const items = data.vitals || [];
+  if (!items.length) { box.appendChild(el('div', 'empty', '还没有读数')); return; }
+  for (const v of items) {
+    const row = el('div', 'vital ' + (v.status === 'ok' ? '' : v.status));
+    row.appendChild(el('div', 'note', v.label));
+    const bar = el('div', 'bar');
+    const fill = el('i');
+    fill.style.width = Math.max(0, Math.min(100, v.value)) + '%';
+    bar.appendChild(fill);
+    row.appendChild(bar);
+    row.appendChild(el('div', 'note', String(v.value)));
+    box.appendChild(row);
+    if (v.status !== 'ok') {
+      const hint = el('div', 'note', '　' + v.note);
+      hint.style.gridColumn = '2 / 4';
+      box.appendChild(hint);
+    }
+  }
+  const s = data.summary || {};
+  const pill = $('#lifePill');
+  pill.className = 'pill ' + (s.status || 'ok');
+  pill.textContent = s.status === 'bad' ? '要管一下' : (s.status === 'warn' ? '留意' : '都好');
+  $('#lifeNote').textContent = s.note || '';
+}
+
+function renderGallery(data) {
+  const box = $('#gallery');
+  box.innerHTML = '';
+  const items = (data.gallery && data.gallery.items) || [];
+  if (!items.length) { box.appendChild(el('div', 'empty', '还没有照片')); return; }
+  const grid = el('div', 'grid');
+  for (const item of items) {
+    const fig = document.createElement('figure');
+    const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.alt = item.name;
+    img.src = BASE + item.url;
+    fig.appendChild(img);
+    const cap = document.createElement('figcaption');
+    const d = new Date(item.mtime * 1000);
+    cap.textContent = d.toLocaleString('zh-CN', { hour12: false });
+    fig.appendChild(cap);
+    grid.appendChild(fig);
+  }
+  box.appendChild(grid);
+}
+
+function renderConsole(data) {
+  const box = $('#cards');
+  box.innerHTML = '';
+  const o = data.overview || {};
+  const add = (title, big, kv) => {
+    const c = el('div', 'card');
+    c.appendChild(el('h3', '', title));
+    const b = el('div', 'big', big);
+    c.appendChild(b);
+    if (kv) c.appendChild(el('div', 'kv', kv));
+    box.appendChild(c);
+  };
+  const w = o.where || {};
+  add('她在哪', w.room || '—', [w.activity, w.clock].filter(Boolean).join(' · '));
+  const sch = o.schedule || {};
+  add('今天的日程', (sch.segments || 0) + ' 段',
+      Object.entries(sch.kinds || {}).map(([k, v]) => k + ' ' + v).join(' / '));
+  const d = o.diary || {};
+  add('日记', (d.chars || 0) + ' 字', d.date || '今天还没写');
+  add('服务商', (o.providers && o.providers.count) || 0,
+      ((o.providers && o.providers.names) || []).join(' / ') || '没配');
+  const rt = o.runtime || {};
+  add('运行', Math.floor((rt.uptime || 0) / 60) + ' 分钟', 'v' + (rt.version || '?') + ' · ' + (rt.build || ''));
+  add('照片', (data.gallery && data.gallery.count) || 0, 'photos/ 下按时间倒序');
+}
+
+function renderMemory(data) {
+  const box = document.querySelector('#memory');
+  box.innerHTML = '';
+  if (!data || data.available !== true) {
+    box.appendChild(el('div', 'empty', '记忆星图不可用：' + ((data && data.reason) || '没配 memory_api_base')));
+    return;
+  }
+  if (data.note) box.appendChild(el('div', 'empty', data.note));
+  const clusters = data.clusters || [];
+  if (!clusters.length) {
+    if (!data.note) box.appendChild(el('div', 'empty', '还没有记忆'));
+    return;
+  }
+  const grid = el('div', 'cards');
+  for (const c of clusters) {
+    const card = el('div', 'card');
+    card.appendChild(el('h3', '', c.topic));
+    card.appendChild(el('div', 'big', String(c.count)));
+    card.appendChild(el('div', 'kv', c.top || ''));
+    grid.appendChild(card);
+  }
+  box.appendChild(grid);
+}
+
+async function loadMemory() {
+  try {
+    const res = await fetch(BASE + '/house/memory', { credentials: 'same-origin' });
+    renderMemory(await res.json());
+  } catch (e) {
+    renderMemory({ available: false, reason: '读不到接口：' + e.message });
+  }
+}
+
+async function load() {
+  try {
+    const res = await fetch(BASE + '/house/insight', { credentials: 'same-origin' });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) throw new Error(data.error || ('HTTP ' + res.status));
+    renderLife(data);
+    renderGallery(data);
+    renderConsole(data);
+    $('#stamp').textContent = '更新于 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+  } catch (e) {
+    $('#stamp').textContent = '读不到数据：' + e.message;
+  }
+}
+
+load();
+loadMemory();
+setInterval(load, 20000);
+</script>
+</body>
+</html>

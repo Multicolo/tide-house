@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN" data-login-theme="{{THEME}}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>潮汐小屋 · 登录</title>
+<style>
+:root{
+  --bg1:#fff3f7; --bg2:#ffe7d9; --bg3:#fff9fb;
+  --ink:#3a2b33; --mut:#8a707c; --dim:#b094a0;
+  --card:rgba(255,255,255,.9); --card-line:rgba(255,255,255,.9);
+  --line:#f2d3de; --field:#fffdfe; --field-line:#f0cfda;
+  --accent:#e05b8b; --accent2:#f08aa9; --accent-ink:#fff;
+  --chip:rgba(255,255,255,.6); --shadow:rgba(190,95,130,.22);
+  --err-bg:#fff0f2; --err-line:#f6c3cc; --err-ink:#a83246;
+}
+html[data-login-theme="light"]{
+  --bg1:#eef8fb; --bg2:#e7f1f7; --bg3:#f8fcfd;
+  --ink:#22343b; --mut:#5d7883; --dim:#8ba3ac;
+  --card:rgba(255,255,255,.94); --card-line:#fff;
+  --line:#dbe9ee; --field:#fff; --field-line:#d5e6ec;
+  --accent:#2f8fa0; --accent2:#66bcc8; --accent-ink:#fff;
+  --chip:rgba(255,255,255,.7); --shadow:rgba(60,120,135,.18);
+  --err-bg:#fff1f1; --err-line:#f3c6c6; --err-ink:#a33a3a;
+}
+html[data-login-theme="dark"]{
+  --bg1:#081820; --bg2:#0d2630; --bg3:#061219;
+  --ink:#eaf6fa; --mut:#9fbdc8; --dim:#6f8d99;
+  --card:rgba(16,40,51,.88); --card-line:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.12); --field:rgba(8,24,32,.7); --field-line:rgba(255,255,255,.14);
+  --accent:#f0799f; --accent2:#ffb27a; --accent-ink:#1b1116;
+  --chip:rgba(255,255,255,.06); --shadow:rgba(0,0,0,.45);
+  --err-bg:rgba(255,90,110,.12); --err-line:rgba(255,120,140,.35); --err-ink:#ffb3c0;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px 16px;
+  color:var(--ink);background:
+    radial-gradient(70% 60% at 12% 0%,var(--bg1),transparent 62%),
+    radial-gradient(60% 60% at 100% 100%,var(--bg2),transparent 60%),
+    linear-gradient(180deg,var(--bg3),var(--bg3));
+  font:15px/1.6 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  transition:background .35s ease,color .35s ease;
+}
+body::before,body::after{
+  content:"";position:fixed;border-radius:50%;filter:blur(10px);pointer-events:none;z-index:0;
+}
+body::before{width:46vw;height:46vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--accent2),transparent 66%);opacity:.18}
+body::after{width:38vw;height:38vw;right:-10vw;bottom:-12vw;background:radial-gradient(circle,var(--accent),transparent 66%);opacity:.14}
+.shell{
+  position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;
+  width:min(920px,100%);border-radius:30px;overflow:hidden;
+  background:var(--card);border:1px solid var(--card-line);
+  box-shadow:0 34px 90px var(--shadow);backdrop-filter:blur(18px) saturate(1.15);
+}
+.brand{
+  position:relative;padding:46px 42px;display:flex;flex-direction:column;gap:18px;
+  background:
+    radial-gradient(70% 70% at 20% 10%,rgba(255,255,255,.35),transparent 60%),
+    linear-gradient(150deg,var(--accent),var(--accent2));
+  color:#fff;overflow:hidden;
+}
+html[data-login-theme="dark"] .brand{
+  background:
+    radial-gradient(70% 70% at 20% 10%,rgba(255,255,255,.10),transparent 60%),
+    linear-gradient(150deg,#173845,#0d2630);
+  color:var(--ink);
+}
+.brand .mark{
+  width:58px;height:58px;border-radius:19px;display:grid;place-items:center;font-size:32px;
+  background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);
+}
+html[data-login-theme="dark"] .brand .mark{background:rgba(255,255,255,.06)}
+.brand h1{margin:0;font-size:27px;letter-spacing:.5px}
+.brand .lead{margin:0;font-size:13px;opacity:.85;line-height:1.75}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.chip{font-size:12px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.18)}
+html[data-login-theme="dark"] .chip{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.brand .fishline{
+  position:absolute;right:-30px;bottom:-40px;font-size:170px;line-height:1;opacity:.12;
+  transform:rotate(-8deg);pointer-events:none;
+}
+.form{padding:42px 38px 34px;display:flex;flex-direction:column;gap:0}
+.themes{display:flex;gap:6px;align-items:center;margin-left:auto;padding:4px;border-radius:999px;background:var(--chip);border:1px solid var(--line)}
+.themes button{
+  border:0;background:transparent;color:var(--mut);font:600 12px/1 inherit;padding:7px 11px;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;gap:6px;transition:.2s;
+}
+.themes button i{width:9px;height:9px;border-radius:50%;display:block}
+.themes button[data-theme-btn="pink"] i{background:#ef7fa5}
+.themes button[data-theme-btn="light"] i{background:#66bcc8}
+.themes button[data-theme-btn="dark"] i{background:#243b46;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.themes button[aria-pressed="true"]{background:var(--field);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.topline{display:flex;align-items:center;margin-bottom:20px}
+.topline .hello{font-size:13px;color:var(--mut)}
+h2{margin:0 0 4px;font-size:21px}
+.sub{margin:0 0 22px;color:var(--dim);font-size:12.5px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--mut);margin:0 0 6px;letter-spacing:.3px}
+.field input{
+  width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--field-line);
+  background:var(--field);color:var(--ink);font:inherit;outline:none;transition:.18s;
+}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+.field input::placeholder{color:var(--dim)}
+.err{
+  display:{{ERR_DISPLAY}};margin:4px 0 14px;padding:11px 13px;border-radius:12px;font-size:12.5px;
+  background:var(--err-bg);border:1px solid var(--err-line);color:var(--err-ink);word-break:break-word;
+}
+.err b{display:block;margin-bottom:2px}
+.remember{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--mut);margin:4px 0 2px}
+.remember input{width:16px;height:16px;accent-color:var(--accent)}
+button.primary{
+  width:100%;margin-top:20px;padding:14px;border:0;border-radius:15px;cursor:pointer;
+  color:var(--accent-ink);font:700 15px/1 inherit;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  box-shadow:0 14px 30px color-mix(in srgb,var(--accent) 35%,transparent);
+  transition:transform .15s ease,filter .15s ease;
+}
+button.primary:hover{filter:brightness(1.04)}
+button.primary:active{transform:translateY(1px)}
+.foot{margin-top:18px;text-align:center;font-size:11.5px;color:var(--dim);line-height:1.7}
+.foot code{font-size:11px;background:var(--chip);padding:1px 6px;border-radius:6px}
+@media (max-width:760px){
+  body{padding:14px 12px;align-items:center}
+  .shell{grid-template-columns:1fr;border-radius:26px;width:calc(100vw - 24px);max-width:460px;min-width:0}
+  .topline{flex-wrap:wrap;gap:10px}
+  .topline .themes{margin-left:0}
+  .form,.brand{min-width:0}
+  .field input{min-width:0}
+  .brand{padding:26px 24px 22px;gap:12px}
+  .brand .mark{width:46px;height:46px;font-size:26px;border-radius:15px}
+  .brand h1{font-size:21px}
+  .brand .lead{font-size:12px}
+  .brand .fishline{font-size:120px;right:-20px;bottom:-30px}
+  .chips{gap:6px}
+  .chip{font-size:11px;padding:5px 9px}
+  .form{padding:24px 22px 26px}
+  h2{font-size:18px}
+  .sub{margin-bottom:16px}
+  .topline{margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="brand">
+    <div class="mark">🐳</div>
+    <h1>潮汐小屋</h1>
+    <p class="lead">登录 AstrBot 面板，直接看花影落闲庭现在在做什么。<br />监控、日程、视频通话，都在这一扇窗里。</p>
+    <div class="chips">
+      <span class="chip">24h 小屋监控</span>
+      <span class="chip">Live2D 实时演出</span>
+      <span class="chip">视频通话</span>
+      <span class="chip">出门自拍</span>
+    </div>
+    <div class="fishline">🐟</div>
+  </section>
+  <section class="form">
+    <div class="topline">
+      <span class="hello">欢迎回来</span>
+      <div class="themes" role="group" aria-label="登录界面主题">
+        <button type="button" data-theme-btn="pink"><i></i>粉</button>
+        <button type="button" data-theme-btn="light"><i></i>浅</button>
+        <button type="button" data-theme-btn="dark"><i></i>深</button>
+      </div>
+    </div>
+    <h2>进入小屋</h2>
+    <p class="sub">用面板账号登录，凭据只保存在本机。</p>
+    {{ERR_HTML}}
+    <form method="post" action="/local/login" autocomplete="on">
+      <div class="field">
+        <label for="base">面板地址</label>
+        <input id="base" name="base" value="{{BASE}}" placeholder="https://39.106.37.44:8443" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" value="{{USER}}" autocomplete="username" placeholder="面板用户名" />
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="面板密码" />
+      </div>
+      <label class="remember"><input type="checkbox" name="remember" value="1" {{REMEMBER}} /> 记住密码（只写在本机）</label>
+      <button class="primary" type="submit">进入小屋</button>
+    </form>
+    <p class="foot">本窗口只连接你自己的面板 · 本机代理 <code>127.0.0.1</code></p>
+  </section>
+</div>
+<script>
+(function(){
+  var KEY = 'tidehouse.loginTheme';
+  var qs = new URLSearchParams(location.search);
+  var qTheme = qs.get('theme');
+  if (qTheme === 'pink' || qTheme === 'light' || qTheme === 'dark') { try { localStorage.setItem(KEY, qTheme); } catch(e) {} }
+  function apply(name){
+    document.documentElement.setAttribute('data-login-theme', name);
+    try { localStorage.setItem(KEY, name); } catch(e) {}
+    var bs = document.querySelectorAll('[data-theme-btn]');
+    for (var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-theme-btn')===name ? 'true':'false');
+  }
+  var bs = document.querySelectorAll('[data-theme-btn]');
+  for (var i=0;i<bs.length;i++) bs[i].addEventListener('click', function(){ apply(this.getAttribute('data-theme-btn')); });
+  var saved = 'pink';
+  try { saved = localStorage.getItem(KEY) || 'pink'; } catch(e) {}
+  apply(saved);
+})();
+</script>
+</body>
+</html>

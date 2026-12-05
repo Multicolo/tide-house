@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+_backup/
+_shots/
+*.zip
+*.apk
+*.jks
+*.exe
+dist/
+dist-*/
+build/
+*.spec.bak
+.pytest_cache/
+.venv/
+node_modules/
+# 角色素材不进仓库：模型、贴图、表情由使用者自备（避免再分发他人授权的模型）
+astrbot_plugin_tide_house/views/house/live2d/*/
+!astrbot_plugin_tide_house/views/house/live2d/README.md
